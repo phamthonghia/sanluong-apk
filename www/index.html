@@ -30,23 +30,19 @@
                 Ẩn
             </button>
         </div>
-    </div>
-
-    <!-- Khung ứng dụng chính theo tỷ lệ điện thoại -->
-    <main class="mx-auto min-h-screen w-full max-w-md bg-gradient-to-b from-pink-100/80 via-white to-pink-50/70 shadow-xl border-x border-pink-100 flex flex-col">
-        <!-- Thanh điều hướng 2 trang tách biệt -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-pink-100 px-3 pt-3 pb-2.5">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
-                            <circle cx="12" cy="13" r="3.5" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-sm font-extrabold text-pink-950 truncate">Ghi Sản Lượng Hình Ảnh</h1>
-                        <p class="text-[11px] text-pink-600 truncate">Nhập nhanh • Chụp ảnh • Lưu trữ</p>
+                    <!-- 7. Mã màu / Đợt may (ô cuối cùng - nhấn Enter tự mở chụp ảnh) -->
+                    <div class="col-span-3 flex flex-col justify-between">
+                        <label for="field-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">7. Mã màu / Đợt (#1, #2...)</label>
+                        <input
+                            id="field-ma-mau"
+                            type="text"
+                            enterkeyhint="done"
+                            placeholder="VD: Đỏ #1 hoặc #2 (Nhấn Enter tự mở camera)"
+                            onkeydown="handleLastFieldKeydown(event)"
+                            onbeforeinput="handleLastFieldBeforeInput(event)"
+                            oninput="handleLastFieldInput(event)"
+                            class="w-full h-11 rounded-xl border-2 border-amber-400 bg-amber-100 px-2.5 text-sm font-extrabold text-amber-950 placeholder:text-amber-500 placeholder:font-semibold focus:border-amber-600 focus:bg-amber-50 focus:outline-none tabular-nums"
+                        />
                     </div>
                 </div>
             </div>
@@ -165,23 +161,22 @@
                             />
                         </div>
 
-                        <!-- 4. SL đơn -->
+                        <!-- 4. SL đơn (hỗ trợ vừa ghi vừa cộng bằng dấu cách hoặc dấu +) -->
                         <div class="flex flex-col justify-between">
                             <label for="field-sl-don" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">4. SL đơn</label>
                             <input
                                 id="field-sl-don"
-                                type="number"
-                                inputmode="numeric"
-                                pattern="[0-9]*"
-                                min="0"
-                                step="1"
+                                type="text"
+                                inputmode="decimal"
                                 enterkeyhint="next"
-                                placeholder="0"
+                                placeholder="VD: 100 50"
                                 onkeydown="handleFieldKeydown(event, 3)"
                                 onbeforeinput="handleFieldBeforeInput(event, 3)"
-                                oninput="handleFieldInput(event, 3)"
+                                oninput="handleSlDonInput(event, 3, 'sl-don-live-total')"
+                                onblur="normalizeSumExpressionInput(this, 'sl-don-live-total')"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
+                            <span id="sl-don-live-total" class="text-[10px] font-bold text-pink-600 mt-0.5 leading-tight tabular-nums">Cách ra để cộng</span>
                         </div>
 
                         <!-- 5. SL may -->
@@ -201,6 +196,7 @@
                                 oninput="handleFieldInput(event, 4)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-pink-50 px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
                             />
+                            <span class="text-[10px] font-semibold text-transparent select-none mt-0.5 leading-tight">.</span>
                         </div>
 
                         <!-- 6. Đơn giá -->
@@ -221,6 +217,7 @@
                                 oninput="handleFieldInput(event, 5)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
+                            <span class="text-[10px] font-semibold text-transparent select-none mt-0.5 leading-tight">.</span>
                         </div>
 
                         <!-- 7. Mã màu (ô cuối cùng - nhấn Enter tự mở chụp ảnh) -->
@@ -324,7 +321,7 @@
                         <h2 class="text-sm font-extrabold text-pink-950">Dữ liệu sản lượng đã lưu</h2>
                         <p class="text-[11px] text-pink-600">Tổng hợp toàn bộ đơn đã chuyển sang lưu trữ</p>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="grid grid-cols-2 gap-1.5">
                         <button
                             type="button"
                             onclick="exportSavedToCsv()"
@@ -479,116 +476,6 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL 4: SỬA ĐƠN Ở TRANG 2                                -->
-    <!-- ========================================================= -->
-    <div id="edit-saved-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
-        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 border border-pink-200">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h3 class="text-sm font-extrabold text-pink-950">Sửa đơn đã lưu</h3>
-                    <p id="edit-saved-subtitle" class="text-[11px] text-pink-600">Cập nhật thông tin và tự động tính lại thành tiền</p>
-                </div>
-                <button
-                    type="button"
-                    onclick="closeEditSavedModal()"
-                    class="rounded-xl bg-pink-50 hover:bg-pink-100 px-2.5 py-1.5 text-xs font-bold text-pink-800"
-                >
-                    Đóng
-                </button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-                <div>
-                    <label for="edit-saved-ma-don" class="block text-[11px] font-extrabold text-pink-900 mb-1">1. Mã đơn</label>
-                    <input
-                        id="edit-saved-ma-don"
-                        type="text"
-                        inputmode="numeric"
-                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
-                    />
-                </div>
-                <div>
-                    <label for="edit-saved-vong-dau" class="block text-[11px] font-extrabold text-pink-900 mb-1">2. Vòng đầu</label>
-                    <input
-                        id="edit-saved-vong-dau"
-                        type="text"
-                        inputmode="numeric"
-                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
-                    />
-                </div>
-                <div>
-                    <label for="edit-saved-p" class="block text-[11px] font-extrabold text-pink-900 mb-1">3. P</label>
-                    <input
-                        id="edit-saved-p"
-                        type="text"
-                        inputmode="numeric"
-                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
-                    />
-                </div>
-                <div>
-                    <label for="edit-saved-sl-don" class="block text-[11px] font-extrabold text-pink-900 mb-1">4. SL đơn</label>
-                    <input
-                        id="edit-saved-sl-don"
-                        type="number"
-                        inputmode="numeric"
-                        min="0"
-                        step="1"
-                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
-                    />
-                </div>
-                <div>
-                    <label for="edit-saved-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1">5. SL may</label>
-                    <input
-                        id="edit-saved-sl-may"
-                        type="number"
-                        inputmode="numeric"
-                        min="0"
-                        step="1"
-                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-pink-50 px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
-                    />
-                </div>
-                <div>
-                    <label for="edit-saved-don-gia" class="block text-[11px] font-extrabold text-pink-900 mb-1">6. Đơn giá</label>
-                    <input
-                        id="edit-saved-don-gia"
-                        type="number"
-                        inputmode="numeric"
-                        min="0"
-                        step="1"
-                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
-                    />
-                </div>
-                <div class="col-span-3">
-                    <label for="edit-saved-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1">7. Mã màu</label>
-                    <input
-                        id="edit-saved-ma-mau"
-                        type="text"
-                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveEditedSavedRow(); }"
-                        class="w-full h-10 rounded-xl border-2 border-amber-400 bg-amber-100 px-2.5 text-xs font-extrabold text-amber-950 focus:border-amber-600 focus:bg-amber-50 focus:outline-none"
-                    />
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button
-                    type="button"
-                    onclick="closeEditSavedModal()"
-                    class="w-full rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-pink-800 py-2.5 px-3 text-xs font-bold transition"
-                >
-                    Hủy
-                </button>
-                <button
-                    type="button"
-                    onclick="saveEditedSavedRow()"
-                    class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
-                >
-                    Lưu thay đổi
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================= -->
     <!-- MODAL 3: CHỤP HÌNH / TẢI ẢNH CHO ĐƠN                      -->
     <!-- ========================================================= -->
     <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
@@ -628,6 +515,124 @@
                     <span>Chọn từ máy</span>
                     <input type="file" accept="image/*" onchange="handlePhotoFileSelect(event)" class="hidden" />
                 </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 4: SỬA ĐƠN Ở TRANG 2                                -->
+    <!-- ========================================================= -->
+    <div id="edit-saved-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+                    <button
+                        type="button"
+                        onclick="saveEditedSavedRow()"
+                        class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                    >
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 5: TRANG ĐẾM HÀNG THEO MỤC # (NÓI HOẶC GHI ĐỀU ĐƯỢC) -->
+    <!-- ========================================================= -->
+    <div id="batch-counter-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 border border-pink-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="counter-modal-tag" class="inline-flex items-center rounded-lg bg-pink-600 text-white px-2 py-0.5 text-xs font-extrabold">#1</span>
+                        <h3 id="counter-modal-order-title" class="text-sm font-extrabold text-pink-950 truncate">Đếm hàng</h3>
+                    </div>
+                    <p id="counter-modal-sub" class="text-[11px] text-pink-600 mt-0.5">Nói hoặc nhập số lượng đều được</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeBatchCounterModal()"
+                    class="rounded-xl bg-pink-50 hover:bg-pink-100 px-2.5 py-1.5 text-xs font-bold text-pink-800 shrink-0"
+                >
+                    Đóng
+                </button>
+            </div>
+
+            <!-- Chọn nhanh hoặc tạo mới mục # trong đơn -->
+            <div>
+                <label class="block text-[11px] font-extrabold text-pink-900 mb-1">Các đợt # của đơn này (bấm để chuyển)</label>
+                <div id="counter-batch-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+
+            <!-- Thẻ số đếm hiện tại của mục # -->
+            <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-pink-600">Đã đếm mục <span id="counter-current-tag-label">#1</span></p>
+                    <p id="counter-current-batch-qty" class="text-2xl font-extrabold text-pink-950 tabular-nums mt-0.5">0</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] font-bold uppercase text-pink-600">Tổng SL may / SL đơn</p>
+                    <p id="counter-total-order-qty" class="text-sm font-extrabold text-pink-900 tabular-nums mt-1">0 / 0</p>
+                </div>
+            </div>
+
+            <!-- Chế độ 1: Nói ghi nhận -->
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold text-amber-950">Nói để ghi nhận</span>
+                    <button
+                        type="button"
+                        id="btn-toggle-voice-counter"
+                        onclick="toggleCounterVoiceInput()"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 text-xs font-extrabold shadow-xs transition active:scale-95"
+                    >
+                        <span id="voice-counter-dot" class="w-2 h-2 rounded-full bg-white"></span>
+                        <span id="voice-counter-label">Bắt đầu nói</span>
+                    </button>
+                </div>
+                <p id="voice-counter-transcript" class="min-h-[34px] rounded-xl bg-white border border-amber-200 px-2.5 py-1.5 text-xs font-semibold text-pink-950">
+                    Ví dụ nói: "thêm 25 cái" hoặc "15"
+                </p>
+            </div>
+
+            <!-- Chế độ 2: Ghi số trực tiếp hoặc bấm cộng nhanh -->
+            <div class="space-y-2">
+                <label for="counter-manual-input" class="block text-[11px] font-extrabold text-pink-900">Hoặc ghi số lượng vào đây</label>
+                <div class="flex items-center gap-1.5">
+                    <input
+                        id="counter-manual-input"
+                        type="number"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        min="0"
+                        step="1"
+                        placeholder="Nhập số lượng..."
+                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyCounterManualAdd(); }"
+                        class="flex-1 h-11 rounded-xl border-2 border-pink-200 bg-white px-3 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                    <button
+                        type="button"
+                        onclick="applyCounterManualAdd()"
+                        class="h-11 rounded-xl bg-pink-600 hover:bg-pink-700 text-white px-3.5 text-xs font-extrabold shadow-xs transition active:scale-95 shrink-0"
+                    >
+                        Cộng vào #
+                    </button>
+                </div>
+
+                <!-- Các nút đếm nhanh -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="quickAddToCounter(1)" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2 text-xs font-extrabold tabular-nums">+1</button>
+                    <button type="button" onclick="quickAddToCounter(9)" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2 text-xs font-extrabold tabular-nums">+9</button>
+                    <button type="button" onclick="quickAddToCounter(10)" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2 text-xs font-extrabold tabular-nums">+10</button>
+                    <button type="button" onclick="quickAddToCounter(11)" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2 text-xs font-extrabold tabular-nums">+11</button>
+                    <button type="button" onclick="quickAddToCounter(12)" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2 text-xs font-extrabold tabular-nums">+12</button>
+                    <button type="button" onclick="quickAddToCounter(13)" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2 text-xs font-extrabold tabular-nums">+13</button>
+                </div>
+            </div>
+
+            <!-- Nhật ký các lần đếm của mục # hiện tại -->
+            <div class="space-y-1">
+                <p class="text-[10px] font-bold uppercase text-pink-600">Lịch sử đếm của mục này</p>
+                <div id="counter-batch-logs" class="max-h-28 overflow-y-auto rounded-xl bg-pink-50/70 border border-pink-100 p-2 space-y-1 text-[11px]"></div>
             </div>
         </div>
     </div>
@@ -675,7 +680,12 @@
                 editingSavedRowId: null,
                 cameraTargetRowId: null,
                 mediaStream: null,
-                pendingDeleteAction: null
+                pendingDeleteAction: null,
+                counterSource: null,
+                counterRowId: null,
+                counterActiveTag: '#1',
+                voiceRecognition: null,
+                isVoiceListening: false
             };
 
             function showRuntimeError(msg) {
@@ -725,6 +735,70 @@
                 if (!Number.isFinite(n) || n < 0) return 0;
                 return Math.floor(n);
             }
+
+            // Tính tổng chuỗi số cách nhau bằng khoảng trắng hoặc dấu '+' (VD: "100 50 20" -> 170)
+            function evaluateSlDonSum(val) {
+                const raw = String(val ?? '').trim();
+                if (!raw) return 0;
+                const tokens = raw.split(/[\s+]+/);
+                let sum = 0;
+                for (let i = 0; i < tokens.length; i++) {
+                    const digits = tokens[i].replace(/[^\d]/g, '');
+                    if (digits !== '') {
+                        sum += Number(digits);
+                    }
+                }
+                return Number.isFinite(sum) && sum >= 0 ? Math.floor(sum) : 0;
+            }
+
+            function updateSlDonLiveHint(el, hintId) {
+                if (!hintId) return;
+                const hintEl = document.getElementById(hintId);
+                if (!hintEl) return;
+                const raw = String(el?.value ?? '');
+                if (!raw.trim()) {
+                    hintEl.textContent = 'Cách ra để cộng';
+                    hintEl.className = 'text-[10px] font-bold text-pink-600 mt-0.5 block leading-tight tabular-nums';
+                    return;
+                }
+                const total = evaluateSlDonSum(raw);
+                hintEl.textContent = 'Tổng: ' + total;
+                hintEl.className = 'text-[10px] font-extrabold text-emerald-700 mt-0.5 block leading-tight tabular-nums';
+            }
+
+            // Chuẩn hóa giá trị ô SL đơn thành tổng số nguyên khi rời ô (blur) hoặc chuyển ô/lưu
+            window.normalizeSumExpressionInput = function (el, hintId) {
+                if (!el) return 0;
+                const raw = String(el.value ?? '').trim();
+                if (raw === '') {
+                    updateSlDonLiveHint(el, hintId);
+                    return 0;
+                }
+                const total = evaluateSlDonSum(raw);
+                el.value = String(total);
+                updateSlDonLiveHint(el, hintId);
+                return total;
+            };
+
+            // Giữ tương thích nếu có chỗ gọi tên cũ
+            window.normalizePlusExpressionInput = function (el) {
+                return window.normalizeSumExpressionInput(el, el?.id === 'edit-saved-sl-don' ? 'edit-sl-don-live-total' : 'sl-don-live-total');
+            };
+
+            window.handleSlDonInput = function (event, index, hintId) {
+                const el = event?.target;
+                if (!el || typeof el.value !== 'string') return;
+                if (/[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    if (index >= 0) {
+                        triggerNextField(index, false);
+                    } else {
+                        window.normalizeSumExpressionInput(el, hintId);
+                    }
+                    return;
+                }
+                updateSlDonLiveHint(el, hintId);
+            };
 
             function formatMoney(num) {
                 const n = toNonNegativeInt(num);
@@ -849,6 +923,11 @@
                 if (now - lastAdvanceAt < 80) return;
                 lastAdvanceAt = now;
 
+                if (index === 3) {
+                    const slDonEl = document.getElementById('field-sl-don');
+                    if (slDonEl) window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
+                }
+
                 if (!isLastField) {
                     focusFieldByIndex(index + 1);
                 } else {
@@ -881,6 +960,10 @@
 
                 if (isUp) {
                     event.preventDefault();
+                    if (index === 3) {
+                        const slDonEl = document.getElementById('field-sl-don');
+                        if (slDonEl) window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
+                    }
                     focusFieldByIndex(index - 1);
                     return true;
                 }
@@ -949,8 +1032,361 @@
                 }
             };
 
+            // Tách nhãn đợt (#1, #2...) và mã màu từ ô số 7 (VD: "Đỏ #2", "#2", "M01 #3")
+            function parseBatchAndColor(rawInput) {
+                const text = String(rawInput ?? '').trim();
+                if (!text) {
+                    return { batchNo: '', colorText: '', displayLabel: '' };
+                }
+                const matches = text.match(/#\s*\d+/g);
+                const batchNo = matches && matches.length ? matches[matches.length - 1].replace(/\s+/g, '') : '';
+                const colorText = text.replace(/#\s*\d+/g, '').replace(/\s{2,}/g, ' ').trim();
+                const displayLabel = [batchNo, colorText].filter(Boolean).join(' • ');
+                return { batchNo, colorText, displayLabel };
+            }
+
+            // Chuẩn hóa khóa nhận diện đơn (cùng mã đơn + vòng đầu + P) để gộp đợt #1, #2, #3... giữ nguyên SL đơn
+            function buildOrderGroupKey(maDon, vongDau, p) {
+                return [
+                    String(maDon ?? '').trim().toLowerCase(),
+                    String(vongDau ?? '-').trim().toLowerCase(),
+                    String(p ?? '-').trim().toLowerCase()
+                ].join('||');
+            }
+
+            function appendBatchHistory(existingHistory, batchTag, qty, timeStr) {
+                const hist = Array.isArray(existingHistory) ? existingHistory.slice() : [];
+                const addQty = toNonNegativeInt(qty);
+                const tag = normalizeBatchTag(batchTag) || ('#' + (hist.length + 1));
+                if (addQty > 0 || batchTag) {
+                    hist.push({
+                        tag: tag,
+                        qty: addQty,
+                        at: timeStr || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                    });
+                }
+                return hist;
+            }
+
+            function normalizeBatchTag(rawTag) {
+                const s = String(rawTag ?? '').trim();
+                if (!s) return '';
+                const m = s.match(/#?\s*(\d+)/);
+                if (!m) return s.startsWith('#') ? s : '#' + s;
+                return '#' + m[1];
+            }
+
+            function getNextBatchTagForRow(row) {
+                const hist = Array.isArray(row?.batchHistory) ? row.batchHistory : [];
+                let maxNum = 0;
+                hist.forEach((b) => {
+                    const m = String(b?.tag || '').match(/(\d+)/);
+                    if (m) {
+                        const n = parseInt(m[1], 10);
+                        if (n > maxNum) maxNum = n;
+                    }
+                });
+                return '#' + (maxNum + 1);
+            }
+
+            function getRowPoolAndIndex(source, rowId) {
+                const pool = source === 'saved' ? state.savedRows : state.draftRows;
+                const idx = pool.findIndex((r) => r.id === rowId);
+                return { pool, idx, row: idx !== -1 ? pool[idx] : null };
+            }
+
+            function persistPoolBySource(source) {
+                if (source === 'saved') {
+                    persistSavedRows();
+                } else {
+                    persistDraftRows();
+                }
+                renderDraftPage();
+                renderSavedPage();
+            }
+
+            // Cộng dồn số lượng vào một đợt # cụ thể và đồng bộ tổng SL May của đơn
+            function addQtyToRowBatch(source, rowId, batchTag, addQty) {
+                const qty = toNonNegativeInt(addQty);
+                if (qty <= 0) return false;
+                const { pool, idx, row } = getRowPoolAndIndex(source, rowId);
+                if (idx === -1 || !row) return false;
+
+                const tag = normalizeBatchTag(batchTag) || getNextBatchTagForRow(row);
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
+                prevHistory.push({ tag, qty, at: nowTime });
+
+                const prevMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const nextMay = prevMay + qty;
+
+                pool[idx] = Object.assign({}, row, {
+                    slMay: nextMay,
+                    soLuongMay: nextMay,
+                    batchHistory: prevHistory,
+                    updatedAt: nowTime
+                });
+
+                persistPoolBySource(source);
+                return true;
+            }
+
+            // Mở trang đếm hàng cho một đơn + mục # cụ thể (hoặc tạo mục # mới nếu createNewTag = true)
+            window.openBatchCounter = function (source, rowId, tagOrEmpty, createNewTag) {
+                const { row } = getRowPoolAndIndex(source, rowId);
+                if (!row) return;
+
+                if (!Array.isArray(row.batchHistory)) {
+                    row.batchHistory = [];
+                }
+
+                let targetTag = normalizeBatchTag(tagOrEmpty);
+                if (createNewTag || !targetTag) {
+                    targetTag = getNextBatchTagForRow(row);
+                    const hasTagAlready = row.batchHistory.some((b) => normalizeBatchTag(b.tag) === targetTag);
+                    if (!hasTagAlready) {
+                        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                        const { pool, idx } = getRowPoolAndIndex(source, rowId);
+                        if (idx !== -1) {
+                            pool[idx] = Object.assign({}, row, {
+                                batchHistory: row.batchHistory.concat([{ tag: targetTag, qty: 0, at: nowTime }])
+                            });
+                            persistPoolBySource(source);
+                        }
+                    }
+                }
+
+                state.counterSource = source;
+                state.counterRowId = rowId;
+                state.counterActiveTag = targetTag;
+
+                renderBatchCounterModal();
+                document.getElementById('batch-counter-modal')?.classList.remove('hidden');
+                setTimeout(() => document.getElementById('counter-manual-input')?.focus(), 50);
+            };
+
+            window.addNewBatchAndOpenCounter = function (source, rowId) {
+                window.openBatchCounter(source, rowId, '', true);
+                showToast('Đã tạo đợt ' + state.counterActiveTag + ' — nói hoặc ghi số để đếm');
+            };
+
+            window.selectCounterBatchTab = function (tag) {
+                state.counterActiveTag = normalizeBatchTag(tag) || '#1';
+                renderBatchCounterModal();
+            };
+
+            window.closeBatchCounterModal = function () {
+                stopCounterVoiceInput();
+                state.counterSource = null;
+                state.counterRowId = null;
+                document.getElementById('batch-counter-modal')?.classList.add('hidden');
+            };
+
+            function renderBatchCounterModal() {
+                const { row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
+                if (!row) return;
+
+                const hist = Array.isArray(row.batchHistory) ? row.batchHistory : [];
+                const uniqueTags = [];
+                hist.forEach((b) => {
+                    const t = normalizeBatchTag(b.tag) || '#1';
+                    if (!uniqueTags.includes(t)) uniqueTags.push(t);
+                });
+                if (!uniqueTags.length) uniqueTags.push('#1');
+                if (!uniqueTags.includes(state.counterActiveTag)) {
+                    state.counterActiveTag = uniqueTags[uniqueTags.length - 1];
+                }
+
+                const titleEl = document.getElementById('counter-modal-order-title');
+                const tagBadgeEl = document.getElementById('counter-modal-tag');
+                const subEl = document.getElementById('counter-modal-sub');
+                const tabsEl = document.getElementById('counter-batch-tabs');
+                const curTagLabelEl = document.getElementById('counter-current-tag-label');
+                const curBatchQtyEl = document.getElementById('counter-current-batch-qty');
+                const totalOrderQtyEl = document.getElementById('counter-total-order-qty');
+                const logsEl = document.getElementById('counter-batch-logs');
+
+                if (titleEl) titleEl.textContent = 'Đơn ' + (row.maDon || '-');
+                if (tagBadgeEl) tagBadgeEl.textContent = state.counterActiveTag;
+                if (subEl) {
+                    subEl.textContent =
+                        'VĐ: ' + (row.vongDau || '-') +
+                        ' • P: ' + (row.p || '-') +
+                        (row.maMau ? ' • Màu: ' + row.maMau : '');
+                }
+
+                if (tabsEl) {
+                    const tabHtml = uniqueTags
+                        .map((t) => {
+                            const active = t === state.counterActiveTag;
+                            const sumTag = hist
+                                .filter((b) => normalizeBatchTag(b.tag) === t)
+                                .reduce((acc, b) => acc + toNonNegativeInt(b.qty), 0);
+                            return (
+                                '<button type="button" onclick="selectCounterBatchTab(\'' +
+                                escapeHtml(t) +
+                                '\')" class="rounded-xl px-2.5 py-1 text-xs font-extrabold transition ' +
+                                (active
+                                    ? 'bg-pink-600 text-white shadow-xs'
+                                    : 'bg-pink-100 text-pink-900 hover:bg-pink-200') +
+                                '">' +
+                                escapeHtml(t) +
+                                ' (' +
+                                sumTag +
+                                ')</button>'
+                            );
+                        })
+                        .join('');
+                    const newBtnHtml =
+                        '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
+                        escapeHtml(state.counterSource) +
+                        '\', \'' +
+                        escapeHtml(state.counterRowId) +
+                        '\')" class="rounded-xl border border-dashed border-pink-400 bg-white hover:bg-pink-50 text-pink-700 px-2.5 py-1 text-xs font-extrabold">+ Thêm #</button>';
+                    tabsEl.innerHTML = tabHtml + newBtnHtml;
+                }
+
+                const matchingLogs = hist.filter((b) => normalizeBatchTag(b.tag) === state.counterActiveTag);
+                const currentBatchSum = matchingLogs.reduce((acc, b) => acc + toNonNegativeInt(b.qty), 0);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+
+                if (curTagLabelEl) curTagLabelEl.textContent = state.counterActiveTag;
+                if (curBatchQtyEl) curBatchQtyEl.textContent = String(currentBatchSum);
+                if (totalOrderQtyEl) totalOrderQtyEl.textContent = slMay + ' / ' + slDon;
+
+                if (logsEl) {
+                    if (!matchingLogs.length) {
+                        logsEl.innerHTML = '<p class="text-pink-500 text-center py-1">Chưa có lần đếm nào cho ' + escapeHtml(state.counterActiveTag) + '</p>';
+                    } else {
+                        logsEl.innerHTML = matchingLogs
+                            .slice()
+                            .reverse()
+                            .map(
+                                (item, idx) =>
+                                    '<div class="flex items-center justify-between bg-white rounded-lg px-2 py-1 border border-pink-100">' +
+                                    '<span class="font-bold text-pink-900">Lần ' +
+                                    (matchingLogs.length - idx) +
+                                    ' (' +
+                                    escapeHtml(item.at || '') +
+                                    ')</span>' +
+                                    '<span class="font-extrabold text-emerald-700 tabular-nums">+' +
+                                    toNonNegativeInt(item.qty) +
+                                    ' cái</span>' +
+                                    '</div>'
+                            )
+                            .join('');
+                    }
+                }
+            }
+
+            function commitCounterQuantity(qty, sourceLabel) {
+                const n = toNonNegativeInt(qty);
+                if (n <= 0) {
+                    showToast('Không nhận được số lượng hợp lệ (> 0)');
+                    return;
+                }
+                const ok = addQtyToRowBatch(
+                    state.counterSource,
+                    state.counterRowId,
+                    state.counterActiveTag,
+                    n
+                );
+                if (ok) {
+                    const inputEl = document.getElementById('counter-manual-input');
+                    if (inputEl) inputEl.value = '';
+                    renderBatchCounterModal();
+                    showToast((sourceLabel ? sourceLabel + ': ' : '') + '+' + n + ' vào ' + state.counterActiveTag);
+                }
+            }
+
+            window.applyCounterManualAdd = function () {
+                const inputEl = document.getElementById('counter-manual-input');
+                const qty = evaluateSlDonSum(inputEl?.value);
+                commitCounterQuantity(qty, 'Đã ghi');
+            };
+
+            window.quickAddToCounter = function (delta) {
+                commitCounterQuantity(delta, 'Đếm nhanh');
+            };
+
+            // Tách số lượng từ câu nói tiếng Việt (VD: "thêm 25 cái", "15", "cộng thêm 10")
+            function extractQtyFromSpokenText(spoken) {
+                const text = String(spoken ?? '').trim();
+                if (!text) return 0;
+                const numMatches = text.match(/\d[\d.,\s]*/g);
+                if (numMatches && numMatches.length) {
+                    const lastChunk = numMatches[numMatches.length - 1];
+                    const qty = evaluateSlDonSum(lastChunk);
+                    if (qty > 0) return qty;
+                }
+                return 0;
+            }
+
+            function stopCounterVoiceInput() {
+                try {
+                    state.isVoiceListening = false;
+                    if (state.voiceRecognition && typeof state.voiceRecognition.stop === 'function') {
+                        state.voiceRecognition.stop();
+                    }
+                } catch (_) {}
+                const dot = document.getElementById('voice-counter-dot');
+                const label = document.getElementById('voice-counter-label');
+                dot?.classList.remove('animate-pulse');
+                if (label) label.textContent = 'Bắt đầu nói';
+            }
+
+            window.toggleCounterVoiceInput = function () {
+                const transcriptEl = document.getElementById('voice-counter-transcript');
+                if (state.isVoiceListening) {
+                    stopCounterVoiceInput();
+                    return;
+                }
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    if (transcriptEl) transcriptEl.textContent = 'Trình duyệt không hỗ trợ nhận diện giọng nói, hãy ghi số trực tiếp vào ô bên dưới.';
+                    showToast('Không hỗ trợ nói trên trình duyệt này');
+                    return;
+                }
+                try {
+                    const rec = new SpeechRecognition();
+                    rec.lang = 'vi-VN';
+                    rec.interimResults = false;
+                    rec.maxAlternatives = 1;
+                    state.voiceRecognition = rec;
+                    state.isVoiceListening = true;
+
+                    const dot = document.getElementById('voice-counter-dot');
+                    const label = document.getElementById('voice-counter-label');
+                    dot?.classList.add('animate-pulse');
+                    if (label) label.textContent = 'Đang nghe...';
+                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng';
+
+                    rec.onresult = function (ev) {
+                        const said = ev?.results?.[0]?.[0]?.transcript || '';
+                        if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
+                        const qty = extractQtyFromSpokenText(said);
+                        if (qty > 0) {
+                            commitCounterQuantity(qty, 'Giọng nói');
+                        } else {
+                            showToast('Không nghe rõ số lượng: "' + said + '"');
+                        }
+                    };
+                    rec.onerror = function () {
+                        if (transcriptEl) transcriptEl.textContent = 'Không nhận được giọng nói, thử lại hoặc nhập số tay.';
+                    };
+                    rec.onend = function () {
+                        stopCounterVoiceInput();
+                    };
+                    rec.start();
+                } catch (_) {
+                    stopCounterVoiceInput();
+                    showToast('Không thể bật micro');
+                }
+            };
+
             function readFormValues() {
-                const slDon = toNonNegativeInt(document.getElementById('field-sl-don')?.value);
+                const slDon = evaluateSlDonSum(document.getElementById('field-sl-don')?.value);
                 const slMay = toNonNegativeInt(document.getElementById('field-sl-may')?.value);
                 const rawDonGia = (document.getElementById('field-don-gia')?.value ?? '').trim();
                 const donGia = rawDonGia === '' ? 200 : toNonNegativeInt(rawDonGia);
@@ -978,6 +1414,7 @@
                 setVal('field-sl-may', row.slMay ?? row.soLuongMay ?? '');
                 setVal('field-don-gia', row.donGia ?? 200);
                 setVal('field-ma-mau', row.maMau ?? row.hangBu ?? '');
+                updateSlDonLiveHint(document.getElementById('field-sl-don'), 'sl-don-live-total');
             }
 
             window.clearQuickForm = function () {
@@ -986,25 +1423,44 @@
                     if (!el) return;
                     el.value = id === 'field-don-gia' ? '200' : '';
                 });
+                updateSlDonLiveHint(document.getElementById('field-sl-don'), 'sl-don-live-total');
                 document.getElementById('field-ma-don')?.focus();
             };
 
             function createRowObject(vals, photoDataUrl) {
+                const parsedBatch = parseBatchAndColor(vals.maMau);
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const initialHistory = [];
+                if (parsedBatch.batchNo || vals.slMay > 0) {
+                    initialHistory.push({
+                        tag: parsedBatch.batchNo || '#1',
+                        qty: toNonNegativeInt(vals.slMay),
+                        at: nowTime
+                    });
+                }
                 return {
                     id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                     maDon: vals.maDon,
                     vongDau: vals.vongDau,
                     p: vals.p,
                     slDon: vals.slDon,
+                    slGhi: vals.slDon,
                     slMay: vals.slMay,
+                    soLuongMay: vals.slMay,
                     donGia: vals.donGia,
                     maMau: vals.maMau,
+                    batchHistory: initialHistory,
                     photoDataUrl: photoDataUrl || '',
-                    updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                    updatedAt: nowTime
                 };
             }
 
             function addDraftRowFromForm(openCamAfter) {
+                const slDonEl = document.getElementById('field-sl-don');
+                if (slDonEl) {
+                    window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
+                }
+
                 const vals = readFormValues();
                 const rawDonGia = (document.getElementById('field-don-gia')?.value ?? '').trim();
                 const hasAnyInput =
@@ -1022,17 +1478,51 @@
                     return null;
                 }
 
-                const newRow = createRowObject(vals, '');
-                state.draftRows.unshift(newRow);
+                const groupKey = buildOrderGroupKey(vals.maDon, vals.vongDau, vals.p);
+                const parsedBatch = parseBatchAndColor(vals.maMau);
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const existingIdx = state.draftRows.findIndex(
+                    (r) => buildOrderGroupKey(r.maDon, r.vongDau, r.p) === groupKey
+                );
+
+                let targetRow = null;
+
+                if (existingIdx !== -1 && (parsedBatch.batchNo || (document.getElementById('field-ma-don')?.value || '').trim() !== '')) {
+                    const existing = state.draftRows[existingIdx];
+                    const prevMay = toNonNegativeInt(existing.slMay ?? existing.soLuongMay);
+                    const nextMay = prevMay + toNonNegativeInt(vals.slMay);
+                    const nextSlDon = vals.slDon > 0 ? vals.slDon : toNonNegativeInt(existing.slDon ?? existing.slGhi);
+                    const prevHistory = Array.isArray(existing.batchHistory) ? existing.batchHistory.slice() : [];
+                    const batchTag = parsedBatch.batchNo || ('#' + (prevHistory.length + 1));
+                    const nextHistory = appendBatchHistory(prevHistory, batchTag, vals.slMay, nowTime);
+
+                    targetRow = Object.assign({}, existing, {
+                        slDon: nextSlDon,
+                        slGhi: nextSlDon,
+                        slMay: nextMay,
+                        soLuongMay: nextMay,
+                        donGia: vals.donGia,
+                        maMau: vals.maMau || existing.maMau,
+                        batchHistory: nextHistory,
+                        updatedAt: nowTime
+                    });
+
+                    state.draftRows[existingIdx] = targetRow;
+                    showToast('Đã cộng đợt ' + batchTag + ' vào đơn ' + targetRow.maDon);
+                } else {
+                    targetRow = createRowObject(vals, '');
+                    state.draftRows.unshift(targetRow);
+                    showToast('Đã lưu dòng sản lượng');
+                }
+
                 persistDraftRows();
                 renderDraftPage();
                 window.clearQuickForm();
-                showToast('Đã lưu dòng sản lượng');
 
-                if (openCamAfter) {
-                    window.openCameraForRow(newRow.id);
+                if (openCamAfter && targetRow) {
+                    window.openCameraForRow(targetRow.id);
                 }
-                return newRow;
+                return targetRow;
             }
 
             window.handleFormSubmit = function (event) {
@@ -1084,7 +1574,9 @@
                     vongDau: vals.vongDau,
                     p: vals.p,
                     slDon: vals.slDon,
+                    slGhi: vals.slDon,
                     slMay: vals.slMay,
+                    soLuongMay: vals.slMay,
                     donGia: vals.donGia,
                     maMau: vals.maMau,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
@@ -1223,6 +1715,7 @@
                 setVal('edit-saved-sl-may', target.slMay ?? target.soLuongMay ?? 0);
                 setVal('edit-saved-don-gia', target.donGia ?? 200);
                 setVal('edit-saved-ma-mau', target.maMau ?? target.hangBu ?? '');
+                updateSlDonLiveHint(document.getElementById('edit-saved-sl-don'), 'edit-sl-don-live-total');
 
                 const subEl = document.getElementById('edit-saved-subtitle');
                 if (subEl) subEl.textContent = 'Đang chỉnh sửa đơn: ' + (target.maDon || '-');
@@ -1247,11 +1740,26 @@
                 const maDon = (document.getElementById('edit-saved-ma-don')?.value || '').trim() || 'ĐƠN MỚI';
                 const vongDau = (document.getElementById('edit-saved-vong-dau')?.value || '').trim() || '-';
                 const p = (document.getElementById('edit-saved-p')?.value || '').trim() || '-';
-                const slDon = toNonNegativeInt(document.getElementById('edit-saved-sl-don')?.value);
+                const editSlDonEl = document.getElementById('edit-saved-sl-don');
+                const slDon = editSlDonEl ? window.normalizeSumExpressionInput(editSlDonEl, 'edit-sl-don-live-total') : 0;
                 const slMay = toNonNegativeInt(document.getElementById('edit-saved-sl-may')?.value);
                 const rawDg = (document.getElementById('edit-saved-don-gia')?.value ?? '').trim();
                 const donGia = rawDg === '' ? 200 : toNonNegativeInt(rawDg);
                 const maMau = (document.getElementById('edit-saved-ma-mau')?.value || '').trim();
+                const prevMay = toNonNegativeInt(state.savedRows[idx].slMay ?? state.savedRows[idx].soLuongMay);
+                const parsedBatch = parseBatchAndColor(maMau);
+                const prevHistory = Array.isArray(state.savedRows[idx].batchHistory)
+                    ? state.savedRows[idx].batchHistory.slice()
+                    : [];
+                const nextHistory =
+                    slMay !== prevMay || parsedBatch.batchNo
+                        ? appendBatchHistory(
+                              prevHistory,
+                              parsedBatch.batchNo || ('#' + (prevHistory.length + 1)),
+                              Math.max(0, slMay - prevMay || slMay),
+                              new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                          )
+                        : prevHistory;
 
                 state.savedRows[idx] = Object.assign({}, state.savedRows[idx], {
                     maDon: maDon,
@@ -1263,6 +1771,7 @@
                     soLuongMay: slMay,
                     donGia: donGia,
                     maMau: maMau,
+                    batchHistory: nextHistory,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
 
@@ -1271,6 +1780,59 @@
                 renderSavedPage();
                 window.closeEditSavedModal();
                 showToast('Đã cập nhật đơn đã lưu');
+            };
+
+            // =========================================================
+            // MODAL NHẬP THÊM SỐ LƯỢNG ĐÃ MAY
+            // =========================================================
+            function buildOrderOptionLabel(row) {
+                const maDon = row.maDon || '-';
+                const vongDau = row.vongDau || '-';
+                const p = row.p || '-';
+                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const maMau = row.maMau ?? row.hangBu ?? '';
+                return (
+                    'Mã: ' + maDon +
+                    ' | VĐ: ' + vongDau +
+                    ' | P: ' + p +
+                    (maMau ? ' | Màu: ' + maMau : '') +
+                    ' (' + slMay + '/' + slDon + ')'
+                );
+            }
+
+            window.openAddSewnModal = function () {
+                const selectEl = document.getElementById('add-sewn-select');
+                const qtyEl = document.getElementById('add-sewn-qty');
+                if (!selectEl) return;
+
+                const options = [];
+                state.draftRows.forEach((r) => {
+                    options.push({
+                        value: 'draft:' + r.id,
+                        label: buildOrderOptionLabel(r)
+                    });
+                });
+                state.savedRows.forEach((r) => {
+                    options.push({
+                        value: 'saved:' + r.id,
+                        label: buildOrderOptionLabel(r)
+                    });
+                });
+
+                if (!options.length) {
+                    showToast('Chưa có đơn nào để cộng thêm số lượng may');
+                    return;
+                }
+
+                selectEl.innerHTML = options
+                    .map((o) => '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>')
+                    .join('');
+
+                if (qtyEl) qtyEl.value = '';
+                window.handleAddSewnSelectChange();
+                document.getElementById('add-sewn-modal')?.classList.remove('hidden');
+                setTimeout(() => qtyEl?.focus(), 40);
             };
 
             window.closeAddSewnModal = function () {
@@ -1324,11 +1886,15 @@
                 const current = pool[idx];
                 const oldMay = toNonNegativeInt(current.slMay ?? current.soLuongMay);
                 const newMay = oldMay + addQty;
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const prevHistory = Array.isArray(current.batchHistory) ? current.batchHistory : [];
+                const nextBatchTag = '#' + (prevHistory.length + 1);
 
                 pool[idx] = Object.assign({}, current, {
                     slMay: newMay,
                     soLuongMay: newMay,
-                    updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                    batchHistory: appendBatchHistory(prevHistory, nextBatchTag, addQty, nowTime),
+                    updatedAt: nowTime
                 });
 
                 if (source === 'saved') {
@@ -1511,6 +2077,49 @@
                     '<div class="' + cellClass + '"><span class="' + labelClass + '">Đơn giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
                     '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
                     '</div>' +
+                    (Array.isArray(row.batchHistory) && row.batchHistory.length
+                        ? '<div class="mt-1.5 flex items-center gap-1 flex-wrap">' +
+                          row.batchHistory
+                              .map(
+                                  (b) =>
+                                      '<button type="button" onclick="openBatchCounter(\'' +
+                                      mode +
+                                      '\', \'' +
+                                      safeId +
+                                      '\', \'' +
+                                      escapeHtml(b.tag || '#1') +
+                                      '\', false)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold transition active:scale-95 ' +
+                                      (isCompleted
+                                          ? 'bg-red-900/90 hover:bg-red-950 text-red-100 border border-red-300/40'
+                                          : 'bg-white hover:bg-pink-100 text-pink-800 border border-pink-200') +
+                                      '">' +
+                                      escapeHtml(b.tag || '#') +
+                                      ': ' +
+                                      toNonNegativeInt(b.qty) +
+                                      ' cái</button>'
+                              )
+                              .join('') +
+                          '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
+                          mode +
+                          '\', \'' +
+                          safeId +
+                          '\')" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
+                          (isCompleted
+                              ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
+                              : 'bg-pink-600 hover:bg-pink-700 text-white') +
+                          '">+ Thêm #</button>' +
+                          '</div>'
+                        : '<div class="mt-1.5 flex items-center gap-1">' +
+                          '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
+                          mode +
+                          '\', \'' +
+                          safeId +
+                          '\')" class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
+                          (isCompleted
+                              ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
+                              : 'bg-pink-600 hover:bg-pink-700 text-white') +
+                          '">+ Thêm #</button>' +
+                          '</div>') +
                     '</div>' +
                     '</article>'
                 );
