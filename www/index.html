@@ -1069,6 +1069,28 @@
                     stopCounterVoiceInput();
                     return;
                 }
+
+        try {
+            const usedNative = await startNativeCapacitorVoice(transcriptEl, function (said) {
+                if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
+                const qty = extractQtyFromSpokenText(said);
+                if (qty > 0) {
+                    commitCounterQuantity(qty, 'Giọng nói');
+                } else {
+                    showToast('Không nghe rõ số lượng: "' + said + '"');
+                }
+            });
+            if (usedNative) {
+                stopCounterVoiceInput();
+                return;
+            }
+        } catch (nativeErr) {
+            const msg = 'Native: ' + (nativeErr?.message || String(nativeErr) || 'Lỗi không xác định');
+            if (transcriptEl) transcriptEl.textContent = msg + ' — thử lại hoặc nhập số tay.';
+            stopCounterVoiceInput();
+            showToast(msg);
+            return;
+        }
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!SpeechRecognition) {
                     if (transcriptEl) transcriptEl.textContent = 'WebView trên máy chưa hỗ trợ SpeechRecognition. Hãy bật quyền Micro trong Cài đặt app hoặc nhập số tay / bấm nút cộng nhanh.';
