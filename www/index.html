@@ -1084,6 +1084,10 @@
                 stopCounterVoiceInput();
                 return;
             }
+            const keys = Object.keys(window.Capacitor?.Plugins || {});
+            if (transcriptEl) {
+                transcriptEl.textContent = '[6f11dac] Cap=' + Boolean(window.Capacitor) + ' isNative=' + Boolean(window.Capacitor?.isNativePlatform?.()) + ' Plugins=[' + keys.join(',') + ']';
+            }
         } catch (nativeErr) {
             const msg = 'Native: ' + (nativeErr?.message || String(nativeErr) || 'Lỗi không xác định');
             if (transcriptEl) transcriptEl.textContent = msg + ' — thử lại hoặc nhập số tay.';
