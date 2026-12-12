@@ -1595,7 +1595,11 @@
             }
 
             async function startNativeCapacitorVoice(transcriptEl, onSpokenText) {
-    const nativeSpeech = window.Capacitor?.Plugins?.SpeechRecognition;
+    const cap = window.Capacitor;
+       const nativeSpeech = cap?.Plugins?.SpeechRecognition;
+       if (cap?.isNativePlatform?.() && !nativeSpeech) {
+           throw new Error('Không thấy Capacitor.Plugins.SpeechRecognition');
+       }
     if (!nativeSpeech) return false;
 
     const avail = await nativeSpeech.available().catch(() => ({ available: false }));
