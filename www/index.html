@@ -4,9 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ghi Sản Lượng Bằng Hình Ảnh</title>
-    <script src="https://cdn.tailwindcss.com">
-            /* sync-stamp: 21:21:32 */
-        </script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -263,7 +261,7 @@
                     </div>
 
                     <!-- Nút khi đang sửa đơn -->
-                    <div id="edit-mode-buttons" class="hidden grid grid-cols-2 gap-2 pt-1">
+                    <div id="edit-mode-buttons" class="hidden grid-cols-2 gap-2 pt-1">
                         <button
                             type="button"
                             onclick="saveEditedRow()"
@@ -693,7 +691,7 @@
                     </button>
                 </div>
                 <p id="voice-counter-transcript" class="min-h-[34px] rounded-xl bg-white border border-amber-200 px-2.5 py-1.5 text-xs font-semibold text-pink-950">
-                    Ví dụ nói: "thêm 25 cái" hoặc "15"
+                    Ví dụ nói: "thêm 25 cái", "hai mươi lăm" hoặc "15"
                 </p>
             </div>
 
@@ -788,6 +786,7 @@
                 counterRowId: null,
                 counterActiveTag: '#1',
                 voiceRecognition: null,
+                nativePartialListener: null,
                 isVoiceListening: false
             };
 
@@ -848,7 +847,7 @@
                 return Math.floor(n);
             }
 
-            // Tính tổng chuỗi số cách nhau bằng khoảng trắng hoặc dấu '+' (VD: "100 50 20" -> 170)
+            // Tính tổng chuỗi số cách nhau bằng khoảng trắng hoặc dấu '+' (VD: "100 50" -> 150)
             function evaluateSlDonSum(val) {
                 const raw = String(val ?? '').trim();
                 if (!raw) return 0;
@@ -878,7 +877,6 @@
                 hintEl.className = 'text-[10px] font-extrabold text-emerald-700 mt-0.5 block leading-tight tabular-nums';
             }
 
-            // Chuẩn hóa giá trị ô SL đơn thành tổng số nguyên khi rời ô (blur) hoặc chuyển ô/lưu
             window.normalizeSumExpressionInput = function (el, hintId) {
                 if (!el) return 0;
                 const raw = String(el.value ?? '').trim();
@@ -892,7 +890,6 @@
                 return total;
             };
 
-            // Giữ tương thích nếu có chỗ gọi tên cũ
             window.normalizePlusExpressionInput = function (el) {
                 return window.normalizeSumExpressionInput(el, el?.id === 'edit-saved-sl-don' ? 'edit-sl-don-live-total' : 'sl-don-live-total');
             };
@@ -1007,189 +1004,6 @@
                     }
                 } catch (err) {
                     showRuntimeError(err?.message || err);
-                }
-            };
-
-            // Tách số lượng từ câu nói tiếng Việt (VD: "thêm 25 cái", "15", "cộng thêm 10")
-            function extractQtyFromSpokenText(spoken) {
-                const text = String(spoken ?? '').toLowerCase().trim();
-                if (!text) return 0;
-                const numMatches = text.match(/\d[\d.,\s]*/g);
-                if (numMatches && numMatches.length) {
-                    const lastChunk = numMatches[numMatches.length - 1];
-                    const qty = evaluateSlDonSum(lastChunk);
-                    if (qty > 0) return qty;
-                }
-                const wordMap = {
-                    'một': 1, 'mốt': 1,
-                    'hai': 2,
-                    'ba': 3,
-                    'bốn': 4, 'tư': 4,
-                    'năm': 5, 'lăm': 5, 'nhăm': 5,
-                    'sáu': 6,
-                    'bảy': 7, 'bẩy': 7,
-                    'tám': 8,
-                    'chín': 9,
-                    'mười': 10, 'chục': 10,
-                    'hai mươi': 20, 'ba mươi': 30, 'bốn mươi': 40, 'năm mươi': 50,
-                    'sáu mươi': 60, 'bảy mươi': 70, 'tám mươi': 80, 'chín mươi': 90,
-                    'trăm': 100
-                };
-                const sortedKeys = Object.keys(wordMap).sort((a, b) => b.length - a.length);
-                let total = 0;
-                for (let i = 0; i < sortedKeys.length; i++) {
-                    const k = sortedKeys[i];
-                    if (new RegExp('(^|\\s)' + k + '(\\s|$)').test(text)) {
-                        total += wordMap[k];
-                    }
-                }
-                return total > 0 ? total : 0;
-            }
-
-            function stopCounterVoiceInput() {
-                try {
-                    state.isVoiceListening = false;
-                    if (state.voiceRecognition) {
-                        try { state.voiceRecognition.onresult = null; } catch (_) {}
-                        try { state.voiceRecognition.onerror = null; } catch (_) {}
-                        try { state.voiceRecognition.onend = null; } catch (_) {}
-                        if (typeof state.voiceRecognition.stop === 'function') {
-                            state.voiceRecognition.stop();
-                        }
-                    }
-                } catch (_) {}
-                state.voiceRecognition = null;
-                const dot = document.getElementById('voice-counter-dot');
-                const label = document.getElementById('voice-counter-label');
-                dot?.classList.remove('animate-pulse');
-                if (label) label.textContent = 'Bắt đầu nói';
-            }
-
-            window.toggleCounterVoiceInput = async function () {
-                const transcriptEl = document.getElementById('voice-counter-transcript');
-                if (state.isVoiceListening) {
-                    stopCounterVoiceInput();
-                    return;
-                }
-
-        try {
-            const usedNative = await startNativeCapacitorVoice(transcriptEl, function (said) {
-                if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
-                const qty = extractQtyFromSpokenText(said);
-                if (qty > 0) {
-                    commitCounterQuantity(qty, 'Giọng nói');
-                } else {
-                    showToast('Không nghe rõ số lượng: "' + said + '"');
-                }
-            });
-            if (usedNative) {
-                stopCounterVoiceInput();
-                return;
-            }
-            const keys = Object.keys(window.Capacitor?.Plugins || {});
-            if (transcriptEl) {
-                transcriptEl.textContent = '[Bridge] Cap=' + Boolean(window.Capacitor) + ' Native=' + Boolean(window.Capacitor?.isNativePlatform?.()) + ' Plugins=[' + keys.join(',') + ']';
-            }
-            const keys = Object.keys(window.Capacitor?.Plugins || {});
-            if (transcriptEl) {
-                transcriptEl.textContent = '[6f11dac] Cap=' + Boolean(window.Capacitor) + ' isNative=' + Boolean(window.Capacitor?.isNativePlatform?.()) + ' Plugins=[' + keys.join(',') + ']';
-            }
-        } catch (nativeErr) {
-            const msg = 'Native: ' + (nativeErr?.message || String(nativeErr) || 'Lỗi không xác định');
-            if (transcriptEl) transcriptEl.textContent = msg + ' — thử lại hoặc nhập số tay.';
-            stopCounterVoiceInput();
-            showToast(msg);
-            return;
-        }
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if (!SpeechRecognition) {
-                    if (transcriptEl) transcriptEl.textContent = 'WebView trên máy chưa hỗ trợ SpeechRecognition. Hãy bật quyền Micro trong Cài đặt app hoặc nhập số tay / bấm nút cộng nhanh.';
-                    showToast('WebView không hỗ trợ nhận diện giọng nói');
-                    return;
-                }
-
-                // Chủ động kiểm tra/xin quyền micro trước trên WebView/APK để tránh báo lỗi âm thanh ngay lập tức
-                if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
-                    try {
-                        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-                        if (micStream && typeof micStream.getTracks === 'function') {
-                            micStream.getTracks().forEach((t) => {
-                                try { t.stop(); } catch (_) {}
-                            });
-                        }
-                    } catch (permErr) {
-                        const errName = permErr?.name || '';
-                        if (transcriptEl) {
-                            transcriptEl.textContent =
-                                errName === 'NotAllowedError' || errName === 'PermissionDeniedError'
-                                    ? 'Chưa có quyền Micro. Hãy vào Cài đặt -> Ứng dụng -> Quyền -> Micrô để bật Cho phép.'
-                                    : 'Không truy cập được micro trên thiết bị. Hãy thử lại hoặc nhập số tay.';
-                        }
-                        showToast('Chưa mở được micro');
-                        return;
-                    }
-                }
-
-                try {
-                    const rec = new SpeechRecognition();
-                    rec.lang = 'vi-VN';
-                    rec.continuous = false;
-                    rec.interimResults = true;
-                    rec.maxAlternatives = 3;
-                    state.voiceRecognition = rec;
-                    state.isVoiceListening = true;
-
-                    const dot = document.getElementById('voice-counter-dot');
-                    const label = document.getElementById('voice-counter-label');
-                    dot?.classList.add('animate-pulse');
-                    if (label) label.textContent = 'Đang nghe...';
-                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng (VD: "thêm 12 cái" hoặc "10")';
-
-                    let hasCommitted = false;
-                    rec.onresult = function (ev) {
-                        if (!ev || !ev.results || !ev.results.length) return;
-                        const lastIdx = ev.results.length - 1;
-                        const resItem = ev.results[lastIdx];
-                        const said = (resItem?.[0]?.transcript || '').trim();
-                        if (!said) return;
-
-                        if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
-
-                        if (resItem.isFinal && !hasCommitted) {
-                            const qty = extractQtyFromSpokenText(said);
-                            if (qty > 0) {
-                                hasCommitted = true;
-                                commitCounterQuantity(qty, 'Giọng nói');
-                                stopCounterVoiceInput();
-                            } else {
-                                showToast('Không nhận ra số trong câu: "' + said + '"');
-                            }
-                        }
-                    };
-                    rec.onerror = function (ev) {
-                        const code = ev?.error || '';
-                        if (transcriptEl) {
-                            if (code === 'not-allowed' || code === 'service-not-allowed') {
-                                transcriptEl.textContent = 'Bị chặn quyền Micro hoặc dịch vụ giọng nói. Hãy kiểm tra quyền Micrô của app và Google Voice.';
-                            } else if (code === 'audio-capture') {
-                                transcriptEl.textContent = 'Không thu được âm thanh từ micro. Hãy kiểm tra micro hoặc nhập số tay.';
-                            } else if (code === 'network') {
-                                transcriptEl.textContent = 'Lỗi mạng khi nhận diện giọng nói. Hãy kiểm tra kết nối hoặc nhập số tay.';
-                            } else if (code === 'no-speech') {
-                                transcriptEl.textContent = 'Chưa nghe thấy tiếng nói, bấm "Bắt đầu nói" và nói lại rõ hơn.';
-                            } else {
-                                transcriptEl.textContent = 'Không nhận được giọng nói (' + (code || 'lỗi thiết bị') + '), thử lại hoặc nhập số tay.';
-                            }
-                        }
-                        stopCounterVoiceInput();
-                    };
-                    rec.onend = function () {
-                        stopCounterVoiceInput();
-                    };
-                    rec.start();
-                } catch (_) {
-                    stopCounterVoiceInput();
-                    showToast('Không thể bật nhận diện giọng nói');
                 }
             };
 
@@ -1601,106 +1415,259 @@
                 commitCounterQuantity(delta, 'Đếm nhanh');
             };
 
+            // =========================================================
+            // CỤM GHI ÂM MỤC # DUY NHẤT (CAPACITOR NATIVE + WEB SPEECH)
+            // =========================================================
             function extractQtyFromSpokenText(spoken) {
-                const text = String(spoken ?? '').trim();
-                if (!text) return 0;
-                const numMatches = text.match(/\d[\d.,\s]*/g);
+                const raw = String(spoken ?? '').toLowerCase().trim();
+                if (!raw) return 0;
+
+                // 1. Ưu tiên cụm chữ số (VD: "15", "thêm 25 cái", "100 50")
+                const numMatches = raw.match(/\d[\d.,\s]*/g);
                 if (numMatches && numMatches.length) {
                     const lastChunk = numMatches[numMatches.length - 1];
                     const qty = evaluateSlDonSum(lastChunk);
                     if (qty > 0) return qty;
                 }
-                return 0;
+
+                // 2. Phân tích số chữ tiếng Việt (VD: "mười lăm", "hai mươi lăm", "ba mươi", "trăm")
+                const hundredMap = {
+                    'một trăm': 100,
+                    'hai trăm': 200,
+                    'ba trăm': 300,
+                    'bốn trăm': 400,
+                    'năm trăm': 500,
+                    'sáu trăm': 600,
+                    'bảy trăm': 700, 'bẩy trăm': 700,
+                    'tám trăm': 800,
+                    'chín trăm': 900
+                };
+                const tensMap = {
+                    'hai mươi': 20, 'hăm mươi': 20,
+                    'ba mươi': 30,
+                    'bốn mươi': 40,
+                    'năm mươi': 50,
+                    'sáu mươi': 60,
+                    'bảy mươi': 70, 'bẩy mươi': 70,
+                    'tám mươi': 80,
+                    'chín mươi': 90
+                };
+                const unitsMap = {
+                    'một': 1, 'mốt': 1,
+                    'hai': 2,
+                    'ba': 3,
+                    'bốn': 4, 'tư': 4,
+                    'năm': 5, 'lăm': 5, 'nhăm': 5,
+                    'sáu': 6,
+                    'bảy': 7, 'bẩy': 7,
+                    'tám': 8,
+                    'chín': 9,
+                    'mười': 10, 'chục': 10
+                };
+
+                let total = 0;
+                const hundredKeys = Object.keys(hundredMap).sort((a, b) => b.length - a.length);
+                for (let h = 0; h < hundredKeys.length; h++) {
+                    const hk = hundredKeys[h];
+                    if (new RegExp('(^|\\s)' + hk + '(\\s|$)').test(raw)) {
+                        total += hundredMap[hk];
+                        break;
+                    }
+                }
+                if (total === 0 && new RegExp('(^|\\s)trăm(\\s|$)').test(raw)) {
+                    total += 100;
+                }
+
+                const tensKeys = Object.keys(tensMap).sort((a, b) => b.length - a.length);
+                for (let i = 0; i < tensKeys.length; i++) {
+                    const tk = tensKeys[i];
+                    if (new RegExp('(^|\\s)' + tk + '(\\s|$)').test(raw)) {
+                        total += tensMap[tk];
+                        break;
+                    }
+                }
+
+                const unitKeys = Object.keys(unitsMap).sort((a, b) => b.length - a.length);
+                for (let j = 0; j < unitKeys.length; j++) {
+                    const uk = unitKeys[j];
+                    if (total > 0 && (uk === 'mười' || uk === 'chục')) continue;
+                    if (new RegExp('(^|\\s)' + uk + '(\\s|$)').test(raw)) {
+                        total += unitsMap[uk];
+                        break;
+                    }
+                }
+
+                return total > 0 ? total : 0;
+            }
+
+            function setCounterVoiceButtonState(isListening) {
+                const dot = document.getElementById('voice-counter-dot');
+                const label = document.getElementById('voice-counter-label');
+                if (isListening) {
+                    dot?.classList.add('animate-pulse');
+                    if (label) label.textContent = 'Đang nghe...';
+                } else {
+                    dot?.classList.remove('animate-pulse');
+                    if (label) label.textContent = 'Bắt đầu nói';
+                }
             }
 
             function stopCounterVoiceInput() {
                 try {
                     state.isVoiceListening = false;
-                    if (state.voiceRecognition && typeof state.voiceRecognition.stop === 'function') {
-                        state.voiceRecognition.stop();
+                    if (state.nativePartialListener && typeof state.nativePartialListener.remove === 'function') {
+                        state.nativePartialListener.remove().catch(() => {});
                     }
                 } catch (_) {}
-                const dot = document.getElementById('voice-counter-dot');
-                const label = document.getElementById('voice-counter-label');
-                dot?.classList.remove('animate-pulse');
-                if (label) label.textContent = 'Bắt đầu nói';
+                state.nativePartialListener = null;
+
+                try {
+                    const nativeSpeech = window.Capacitor?.Plugins?.SpeechRecognition;
+                    if (nativeSpeech && typeof nativeSpeech.stop === 'function') {
+                        nativeSpeech.stop().catch(() => {});
+                    }
+                } catch (_) {}
+
+                try {
+                    if (state.voiceRecognition) {
+                        try { state.voiceRecognition.onresult = null; } catch (_) {}
+                        try { state.voiceRecognition.onerror = null; } catch (_) {}
+                        try { state.voiceRecognition.onend = null; } catch (_) {}
+                        if (typeof state.voiceRecognition.stop === 'function') {
+                            state.voiceRecognition.stop();
+                        }
+                    }
+                } catch (_) {}
+                state.voiceRecognition = null;
+                setCounterVoiceButtonState(false);
             }
 
-            async function startNativeCapacitorVoice(transcriptEl, onSpokenText) {
-    const cap = window.Capacitor;
-       const nativeSpeech = cap?.Plugins?.SpeechRecognition;
-       if (cap?.isNativePlatform?.() && !nativeSpeech) {
-           throw new Error('Không thấy Capacitor.Plugins.SpeechRecognition');
-       }
-    if (!nativeSpeech) return false;
+            async function tryNativeCapacitorVoice(transcriptEl, onSpokenText) {
+                const cap = window.Capacitor;
+                const nativeSpeech = cap?.Plugins?.SpeechRecognition;
+                const isNativeApp = Boolean(cap?.isNativePlatform?.() || nativeSpeech);
 
-    const avail = await nativeSpeech.available().catch(() => ({ available: false }));
-    if (!avail?.available) {
-        throw new Error('Máy chưa hỗ trợ nhận diện giọng nói native');
-    }
+                if (!isNativeApp) return false;
+                if (!nativeSpeech || typeof nativeSpeech.start !== 'function') {
+                    throw new Error('Không tìm thấy plugin SpeechRecognition native');
+                }
 
-    const perm = await nativeSpeech.checkPermissions().catch(() => ({ speechRecognition: 'prompt' }));
-    if (perm.speechRecognition !== 'granted') {
-        const req = await nativeSpeech.requestPermissions().catch(() => ({ speechRecognition: 'denied' }));
-        if (req.speechRecognition !== 'granted') {
-            throw new Error('Chưa được cấp quyền Micrô');
-        }
-    }
+                if (typeof nativeSpeech.available === 'function') {
+                    const avail = await nativeSpeech.available().catch(() => ({ available: true }));
+                    if (avail && avail.available === false) {
+                        throw new Error('Thiết bị chưa bật dịch vụ nhận diện giọng nói');
+                    }
+                }
 
-    if (transcriptEl) transcriptEl.textContent = 'Đang nghe (Native)... hãy nói số lượng';
+                if (typeof nativeSpeech.checkPermissions === 'function') {
+                    const perm = await nativeSpeech.checkPermissions().catch(() => ({ speechRecognition: 'prompt' }));
+                    if (perm?.speechRecognition !== 'granted' && typeof nativeSpeech.requestPermissions === 'function') {
+                        const req = await nativeSpeech.requestPermissions().catch(() => ({ speechRecognition: 'denied' }));
+                        if (req?.speechRecognition !== 'granted') {
+                            throw new Error('Chưa được cấp quyền Micrô');
+                        }
+                    }
+                }
 
-    const res = await nativeSpeech.start({
-        language: 'vi-VN',
-        maxResults: 3,
-        partialResults: false,
-        popup: true
-    });
+                if (typeof nativeSpeech.addListener === 'function') {
+                    try {
+                        state.nativePartialListener = await nativeSpeech.addListener('partialResults', function (ev) {
+                            const partialList = Array.isArray(ev?.matches) ? ev.matches : [];
+                            const partialText = partialList.map((m) => String(m ?? '').trim()).find(Boolean) || '';
+                            if (partialText && transcriptEl) {
+                                transcriptEl.textContent = 'Đang nghe: "' + partialText + '"';
+                            }
+                        });
+                    } catch (_) {}
+                }
 
-    const text = Array.isArray(res?.matches) && res.matches.length ? res.matches[0] : '';
-    if (text && typeof onSpokenText === 'function') {
-        onSpokenText(text);
-    }
-    return true;
-}
+                setCounterVoiceButtonState(true);
+                if (transcriptEl) transcriptEl.textContent = 'Đang nghe... hãy nói số lượng cần cộng';
 
-window.toggleCounterVoiceInput = async function () {
+                const res = await nativeSpeech.start({
+                    language: 'vi-VN',
+                    maxResults: 5,
+                    prompt: 'Nói số lượng cần cộng',
+                    partialResults: true,
+                    popup: false
+                });
+
+                const matches = Array.isArray(res?.matches) ? res.matches : [];
+                const said = matches.map((m) => String(m ?? '').trim()).find(Boolean) || '';
+
+                if (said) {
+                    if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
+                    if (typeof onSpokenText === 'function') {
+                        onSpokenText(said);
+                    }
+                } else if (transcriptEl) {
+                    transcriptEl.textContent = 'Chưa nghe rõ giọng nói, thử lại hoặc nhập số tay.';
+                }
+                return true;
+            }
+
+            window.toggleCounterVoiceInput = async function () {
                 const transcriptEl = document.getElementById('voice-counter-transcript');
                 if (state.isVoiceListening) {
                     stopCounterVoiceInput();
                     return;
                 }
+
+                const handleSpoken = function (said) {
+                    const qty = extractQtyFromSpokenText(said);
+                    if (qty > 0) {
+                        commitCounterQuantity(qty, 'Giọng nói');
+                    } else {
+                        showToast('Không nghe rõ số lượng: "' + said + '"');
+                    }
+                };
+
+                // 1. Ưu tiên plugin native Capacitor trên bản app Android
+                try {
+                    state.isVoiceListening = true;
+                    const usedNative = await tryNativeCapacitorVoice(transcriptEl, handleSpoken);
+                    stopCounterVoiceInput();
+                    if (usedNative) return;
+                } catch (nativeErr) {
+                    stopCounterVoiceInput();
+                    const errMsg = nativeErr?.message || String(nativeErr) || 'Lỗi nhận diện giọng nói';
+                    if (transcriptEl) transcriptEl.textContent = errMsg + ' — thử lại hoặc nhập số tay.';
+                    showToast(errMsg);
+                    return;
+                }
+
+                // 2. Dự phòng Web Speech API khi chạy trên trình duyệt web thường
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!SpeechRecognition) {
                     if (transcriptEl) transcriptEl.textContent = 'Trình duyệt không hỗ trợ nhận diện giọng nói, hãy ghi số trực tiếp vào ô bên dưới.';
                     showToast('Không hỗ trợ nói trên trình duyệt này');
                     return;
                 }
+
                 try {
                     const rec = new SpeechRecognition();
                     rec.lang = 'vi-VN';
-                    rec.interimResults = false;
-                    rec.maxAlternatives = 1;
+                    rec.interimResults = true;
+                    rec.maxAlternatives = 5;
                     state.voiceRecognition = rec;
                     state.isVoiceListening = true;
+                    setCounterVoiceButtonState(true);
+                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng cần cộng';
 
-                    const dot = document.getElementById('voice-counter-dot');
-                    const label = document.getElementById('voice-counter-label');
-                    dot?.classList.add('animate-pulse');
-                    if (label) label.textContent = 'Đang nghe...';
-                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng';
-
+                    let committed = false;
                     rec.onresult = function (ev) {
-                        const said = ev?.results?.[0]?.[0]?.transcript || '';
-                        if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
-                        const qty = extractQtyFromSpokenText(said);
-                        if (qty > 0) {
-                            commitCounterQuantity(qty, 'Giọng nói');
-                        } else {
-                            showToast('Không nghe rõ số lượng: "' + said + '"');
+                        if (!ev?.results?.length) return;
+                        const lastRes = ev.results[ev.results.length - 1];
+                        const said = String(lastRes?.[0]?.transcript || '').trim();
+                        if (!said) return;
+                        if (transcriptEl) transcriptEl.textContent = (lastRes.isFinal ? 'Nghe được: "' : 'Đang nghe: "') + said + '"';
+                        if (lastRes.isFinal && !committed) {
+                            committed = true;
+                            handleSpoken(said);
                         }
                     };
                     rec.onerror = function () {
-                        if (transcriptEl) transcriptEl.textContent = '[6f11dac] Không nhận được giọng nói, thử lại hoặc nhập số tay.';
+                        if (transcriptEl) transcriptEl.textContent = 'Không nhận được giọng nói, thử lại hoặc nhập số tay.';
                     };
                     rec.onend = function () {
                         stopCounterVoiceInput();
