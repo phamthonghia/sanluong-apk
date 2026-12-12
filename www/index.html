@@ -1690,7 +1690,7 @@ window.toggleCounterVoiceInput = async function () {
                         }
                     };
                     rec.onerror = function () {
-                        if (transcriptEl) transcriptEl.textContent = 'Không nhận được giọng nói, thử lại hoặc nhập số tay.';
+                        if (transcriptEl) transcriptEl.textContent = '[6f11dac] Không nhận được giọng nói, thử lại hoặc nhập số tay.';
                     };
                     rec.onend = function () {
                         stopCounterVoiceInput();
