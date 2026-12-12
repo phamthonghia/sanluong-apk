@@ -30,19 +30,23 @@
                 Ẩn
             </button>
         </div>
-                    <!-- 7. Mã màu / Đợt may (ô cuối cùng - nhấn Enter tự mở chụp ảnh) -->
-                    <div class="col-span-3 flex flex-col justify-between">
-                        <label for="field-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">7. Mã màu / Đợt (#1, #2...)</label>
-                        <input
-                            id="field-ma-mau"
-                            type="text"
-                            enterkeyhint="done"
-                            placeholder="VD: Đỏ #1 hoặc #2 (Nhấn Enter tự mở camera)"
-                            onkeydown="handleLastFieldKeydown(event)"
-                            onbeforeinput="handleLastFieldBeforeInput(event)"
-                            oninput="handleLastFieldInput(event)"
-                            class="w-full h-11 rounded-xl border-2 border-amber-400 bg-amber-100 px-2.5 text-sm font-extrabold text-amber-950 placeholder:text-amber-500 placeholder:font-semibold focus:border-amber-600 focus:bg-amber-50 focus:outline-none tabular-nums"
-                        />
+    </div>
+
+    <!-- Khung ứng dụng chính theo tỷ lệ điện thoại -->
+    <main class="mx-auto min-h-screen w-full max-w-md bg-gradient-to-b from-pink-100/80 via-white to-pink-50/70 shadow-xl border-x border-pink-100 flex flex-col">
+        <!-- Thanh điều hướng 2 trang tách biệt -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-pink-100 px-3 pt-3 pb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
+                            <circle cx="12" cy="13" r="3.5" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm font-extrabold text-pink-950 truncate">Ghi Sản Lượng Hình Ảnh</h1>
+                        <p class="text-[11px] text-pink-600 truncate">Nhập nhanh • Chụp ảnh • Lưu trữ</p>
                     </div>
                 </div>
             </div>
@@ -125,9 +129,10 @@
                                 oninput="handleFieldInput(event, 0)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
+                            <span class="text-[10px] font-semibold text-transparent select-none mt-0.5 leading-tight">.</span>
                         </div>
 
-                        <!-- 2. Vòng đầu (ngay sau Mã đơn) -->
+                        <!-- 2. Vòng đầu -->
                         <div class="flex flex-col justify-between">
                             <label for="field-vong-dau" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">2. Vòng đầu</label>
                             <input
@@ -142,9 +147,10 @@
                                 oninput="handleFieldInput(event, 1)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
+                            <span class="text-[10px] font-semibold text-transparent select-none mt-0.5 leading-tight">.</span>
                         </div>
 
-                        <!-- 3. P (bàn phím số) -->
+                        <!-- 3. P -->
                         <div class="flex flex-col justify-between">
                             <label for="field-p" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">3. P</label>
                             <input
@@ -159,6 +165,7 @@
                                 oninput="handleFieldInput(event, 2)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
+                            <span class="text-[10px] font-semibold text-transparent select-none mt-0.5 leading-tight">.</span>
                         </div>
 
                         <!-- 4. SL đơn (hỗ trợ vừa ghi vừa cộng bằng dấu cách hoặc dấu +) -->
@@ -220,14 +227,14 @@
                             <span class="text-[10px] font-semibold text-transparent select-none mt-0.5 leading-tight">.</span>
                         </div>
 
-                        <!-- 7. Mã màu (ô cuối cùng - nhấn Enter tự mở chụp ảnh) -->
+                        <!-- 7. Mã màu / Đợt may (ô cuối cùng - nhấn Enter tự mở chụp ảnh) -->
                         <div class="col-span-3 flex flex-col justify-between">
-                            <label for="field-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">7. Mã màu</label>
+                            <label for="field-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">7. Mã màu / Đợt (#1, #2...)</label>
                             <input
                                 id="field-ma-mau"
                                 type="text"
                                 enterkeyhint="done"
-                                placeholder="VD: Đỏ / M01 (Nhấn Enter tự mở camera)"
+                                placeholder="VD: Đỏ #1 hoặc #2 (Nhấn Enter tự mở camera)"
                                 onkeydown="handleLastFieldKeydown(event)"
                                 onbeforeinput="handleLastFieldBeforeInput(event)"
                                 oninput="handleLastFieldInput(event)"
@@ -285,7 +292,6 @@
                         >
                             Xoá hết dòng nháp
                         </button>
-                        <!-- Nút nhập thêm số lượng đã may đặt ngay dưới chữ Xoá hết dòng nháp -->
                         <button
                             type="button"
                             onclick="openAddSewnModal()"
@@ -523,14 +529,109 @@
     <!-- MODAL 4: SỬA ĐƠN Ở TRANG 2                                -->
     <!-- ========================================================= -->
     <div id="edit-saved-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
-                    <button
-                        type="button"
-                        onclick="saveEditedSavedRow()"
-                        class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
-                    >
-                        Lưu thay đổi
-                    </button>
+        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 border border-pink-200">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-extrabold text-pink-950">Sửa đơn đã lưu</h3>
+                    <p id="edit-saved-subtitle" class="text-[11px] text-pink-600">Cập nhật thông tin và tự động tính lại thành tiền</p>
                 </div>
+                <button
+                    type="button"
+                    onclick="closeEditSavedModal()"
+                    class="rounded-xl bg-pink-50 hover:bg-pink-100 px-2.5 py-1.5 text-xs font-bold text-pink-800"
+                >
+                    Đóng
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 items-stretch">
+                <div>
+                    <label for="edit-saved-ma-don" class="block text-[11px] font-extrabold text-pink-900 mb-1">1. Mã đơn</label>
+                    <input
+                        id="edit-saved-ma-don"
+                        type="text"
+                        inputmode="numeric"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-vong-dau" class="block text-[11px] font-extrabold text-pink-900 mb-1">2. Vòng đầu</label>
+                    <input
+                        id="edit-saved-vong-dau"
+                        type="text"
+                        inputmode="numeric"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-p" class="block text-[11px] font-extrabold text-pink-900 mb-1">3. P</label>
+                    <input
+                        id="edit-saved-p"
+                        type="text"
+                        inputmode="numeric"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-sl-don" class="block text-[11px] font-extrabold text-pink-900 mb-1">4. SL đơn</label>
+                    <input
+                        id="edit-saved-sl-don"
+                        type="text"
+                        inputmode="decimal"
+                        oninput="handleSlDonInput(event, -1, 'edit-sl-don-live-total')"
+                        onblur="normalizeSumExpressionInput(this, 'edit-sl-don-live-total')"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                    <span id="edit-sl-don-live-total" class="text-[10px] font-bold text-pink-600 mt-0.5 block leading-tight tabular-nums">Cách ra để cộng</span>
+                </div>
+                <div>
+                    <label for="edit-saved-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1">5. SL may</label>
+                    <input
+                        id="edit-saved-sl-may"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="1"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-pink-50 px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-don-gia" class="block text-[11px] font-extrabold text-pink-900 mb-1">6. Đơn giá</label>
+                    <input
+                        id="edit-saved-don-gia"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="1"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div class="col-span-3">
+                    <label for="edit-saved-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1">7. Mã màu / Đợt (#1, #2...)</label>
+                    <input
+                        id="edit-saved-ma-mau"
+                        type="text"
+                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveEditedSavedRow(); }"
+                        class="w-full h-10 rounded-xl border-2 border-amber-400 bg-amber-100 px-2.5 text-xs font-extrabold text-amber-950 focus:border-amber-600 focus:bg-amber-50 focus:outline-none"
+                    />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button
+                    type="button"
+                    onclick="closeEditSavedModal()"
+                    class="w-full rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-pink-800 py-2.5 px-3 text-xs font-bold transition"
+                >
+                    Hủy
+                </button>
+                <button
+                    type="button"
+                    onclick="saveEditedSavedRow()"
+                    class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                >
+                    Lưu thay đổi
+                </button>
             </div>
         </div>
     </div>
@@ -688,6 +789,15 @@
                 isVoiceListening: false
             };
 
+            function hideActiveKeyboard() {
+                try {
+                    const active = document.activeElement;
+                    if (active && typeof active.blur === 'function') {
+                        active.blur();
+                    }
+                } catch (_) {}
+            }
+
             function showRuntimeError(msg) {
                 try {
                     const box = document.getElementById('runtime-error-box');
@@ -780,7 +890,6 @@
                 return total;
             };
 
-            // Giữ tương thích nếu có chỗ gọi tên cũ
             window.normalizePlusExpressionInput = function (el) {
                 return window.normalizeSumExpressionInput(el, el?.id === 'edit-saved-sl-don' ? 'edit-sl-don-live-total' : 'sl-don-live-total');
             };
@@ -1001,7 +1110,7 @@
 
             function advanceFromLastField() {
                 if (state.editingRowId) {
-                    const updated = window.saveEditedRow();
+                    const updated = window.saveEditedRow(true);
                     if (updated) {
                         window.openCameraForRow(updated.id);
                     }
@@ -1032,7 +1141,6 @@
                 }
             };
 
-            // Tách nhãn đợt (#1, #2...) và mã màu từ ô số 7 (VD: "Đỏ #2", "#2", "M01 #3")
             function parseBatchAndColor(rawInput) {
                 const text = String(rawInput ?? '').trim();
                 if (!text) {
@@ -1045,7 +1153,6 @@
                 return { batchNo, colorText, displayLabel };
             }
 
-            // Chuẩn hóa khóa nhận diện đơn (cùng mã đơn + vòng đầu + P) để gộp đợt #1, #2, #3... giữ nguyên SL đơn
             function buildOrderGroupKey(maDon, vongDau, p) {
                 return [
                     String(maDon ?? '').trim().toLowerCase(),
@@ -1105,7 +1212,6 @@
                 renderSavedPage();
             }
 
-            // Cộng dồn số lượng vào một đợt # cụ thể và đồng bộ tổng SL May của đơn
             function addQtyToRowBatch(source, rowId, batchTag, addQty) {
                 const qty = toNonNegativeInt(addQty);
                 if (qty <= 0) return false;
@@ -1131,7 +1237,6 @@
                 return true;
             }
 
-            // Mở trang đếm hàng cho một đơn + mục # cụ thể (hoặc tạo mục # mới nếu createNewTag = true)
             window.openBatchCounter = function (source, rowId, tagOrEmpty, createNewTag) {
                 const { row } = getRowPoolAndIndex(source, rowId);
                 if (!row) return;
@@ -1310,7 +1415,6 @@
                 commitCounterQuantity(delta, 'Đếm nhanh');
             };
 
-            // Tách số lượng từ câu nói tiếng Việt (VD: "thêm 25 cái", "15", "cộng thêm 10")
             function extractQtyFromSpokenText(spoken) {
                 const text = String(spoken ?? '').trim();
                 if (!text) return 0;
@@ -1528,7 +1632,7 @@
             window.handleFormSubmit = function (event) {
                 if (event) event.preventDefault();
                 if (state.editingRowId) {
-                    window.saveEditedRow();
+                    window.saveEditedRow(false);
                 } else {
                     addDraftRowFromForm(false);
                 }
@@ -1536,7 +1640,7 @@
 
             window.saveRowAndOpenCamera = function () {
                 if (state.editingRowId) {
-                    const updated = window.saveEditedRow();
+                    const updated = window.saveEditedRow(true);
                     if (updated) window.openCameraForRow(updated.id);
                     return;
                 }
@@ -1559,12 +1663,17 @@
                 showToast('Đã nạp đơn để sửa');
             };
 
-            window.saveEditedRow = function () {
+            window.saveEditedRow = function (keepFormCleared) {
                 if (!state.editingRowId) return null;
                 const idx = state.draftRows.findIndex((r) => r.id === state.editingRowId);
                 if (idx === -1) {
-                    window.cancelEditRow();
+                    window.cancelEditRow(false);
                     return null;
+                }
+
+                const slDonEl = document.getElementById('field-sl-don');
+                if (slDonEl) {
+                    window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
                 }
 
                 const vals = readFormValues();
@@ -1584,25 +1693,34 @@
 
                 state.draftRows[idx] = updatedRow;
                 persistDraftRows();
-                window.cancelEditRow();
+                window.cancelEditRow(!keepFormCleared);
                 renderDraftPage();
                 showToast('Đã cập nhật đơn');
                 return updatedRow;
             };
 
-            window.cancelEditRow = function () {
+            window.cancelEditRow = function (focusFirst) {
                 state.editingRowId = null;
                 const heading = document.getElementById('form-heading');
                 if (heading) heading.textContent = 'Nhập thông tin đơn mới';
                 document.getElementById('create-mode-buttons')?.classList.remove('hidden');
                 document.getElementById('edit-mode-buttons')?.classList.add('hidden');
-                window.clearQuickForm();
+                FIELD_IDS.forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.value = id === 'field-don-gia' ? '200' : '';
+                });
+                updateSlDonLiveHint(document.getElementById('field-sl-don'), 'sl-don-live-total');
+                if (focusFirst !== false) {
+                    document.getElementById('field-ma-don')?.focus();
+                }
             };
 
             // =========================================================
             // POPUP XÁC NHẬN XÓA (DÙNG CHUNG CHO TẤT CẢ THAO TÁC XÓA)
             // =========================================================
             function openConfirmDeleteModal(title, message, onConfirm) {
+                hideActiveKeyboard();
                 state.pendingDeleteAction = typeof onConfirm === 'function' ? onConfirm : null;
                 const modal = document.getElementById('confirm-delete-modal');
                 const titleEl = document.getElementById('confirm-delete-title');
@@ -1633,7 +1751,7 @@
                     'Bạn có chắc chắn muốn xoá đơn "' + (target.maDon || '-') + '" (Vòng đầu: ' + (target.vongDau || '-') + ', P: ' + (target.p || '-') + ') không?',
                     function () {
                         if (state.editingRowId === rowId) {
-                            window.cancelEditRow();
+                            window.cancelEditRow(false);
                         }
                         state.draftRows = state.draftRows.filter((r) => r.id !== rowId);
                         persistDraftRows();
@@ -1654,7 +1772,7 @@
                     function () {
                         state.draftRows = [];
                         persistDraftRows();
-                        window.cancelEditRow();
+                        window.cancelEditRow(false);
                         renderDraftPage();
                         showToast('Đã xoá toàn bộ dòng nháp');
                     }
@@ -1865,7 +1983,7 @@
             window.submitAddSewnQty = function () {
                 const selectEl = document.getElementById('add-sewn-select');
                 const qtyEl = document.getElementById('add-sewn-qty');
-                const addQty = toNonNegativeInt(qtyEl?.value);
+                const addQty = evaluateSlDonSum(qtyEl?.value);
 
                 if (addQty <= 0) {
                     showToast('Vui lòng nhập số lượng may thêm lớn hơn 0');
@@ -1925,7 +2043,7 @@
                 state.draftRows = [];
                 persistDraftRows();
                 persistSavedRows();
-                window.cancelEditRow();
+                window.cancelEditRow(false);
                 renderDraftPage();
                 renderSavedPage();
                 window.switchPage(2);
@@ -2211,6 +2329,7 @@
             }
 
             window.openCameraForRow = async function (rowId) {
+                hideActiveKeyboard();
                 state.cameraTargetRowId = rowId;
                 const modal = document.getElementById('camera-modal');
                 const video = document.getElementById('camera-video');
@@ -2330,6 +2449,7 @@
             }, true);
 
             window.openLightboxById = function (rowId, sourceType) {
+                hideActiveKeyboard();
                 const pool = sourceType === 'saved' ? state.savedRows : state.draftRows;
                 const row = pool.find((r) => r.id === rowId);
                 if (!row) return;
