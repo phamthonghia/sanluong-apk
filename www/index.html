@@ -479,6 +479,116 @@
     </div>
 
     <!-- ========================================================= -->
+    <!-- MODAL 4: SỬA ĐƠN Ở TRANG 2                                -->
+    <!-- ========================================================= -->
+    <div id="edit-saved-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 border border-pink-200">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-extrabold text-pink-950">Sửa đơn đã lưu</h3>
+                    <p id="edit-saved-subtitle" class="text-[11px] text-pink-600">Cập nhật thông tin và tự động tính lại thành tiền</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeEditSavedModal()"
+                    class="rounded-xl bg-pink-50 hover:bg-pink-100 px-2.5 py-1.5 text-xs font-bold text-pink-800"
+                >
+                    Đóng
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label for="edit-saved-ma-don" class="block text-[11px] font-extrabold text-pink-900 mb-1">1. Mã đơn</label>
+                    <input
+                        id="edit-saved-ma-don"
+                        type="text"
+                        inputmode="numeric"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-vong-dau" class="block text-[11px] font-extrabold text-pink-900 mb-1">2. Vòng đầu</label>
+                    <input
+                        id="edit-saved-vong-dau"
+                        type="text"
+                        inputmode="numeric"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-p" class="block text-[11px] font-extrabold text-pink-900 mb-1">3. P</label>
+                    <input
+                        id="edit-saved-p"
+                        type="text"
+                        inputmode="numeric"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-sl-don" class="block text-[11px] font-extrabold text-pink-900 mb-1">4. SL đơn</label>
+                    <input
+                        id="edit-saved-sl-don"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="1"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1">5. SL may</label>
+                    <input
+                        id="edit-saved-sl-may"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="1"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-pink-50 px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div>
+                    <label for="edit-saved-don-gia" class="block text-[11px] font-extrabold text-pink-900 mb-1">6. Đơn giá</label>
+                    <input
+                        id="edit-saved-don-gia"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="1"
+                        class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+                <div class="col-span-3">
+                    <label for="edit-saved-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1">7. Mã màu</label>
+                    <input
+                        id="edit-saved-ma-mau"
+                        type="text"
+                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveEditedSavedRow(); }"
+                        class="w-full h-10 rounded-xl border-2 border-amber-400 bg-amber-100 px-2.5 text-xs font-extrabold text-amber-950 focus:border-amber-600 focus:bg-amber-50 focus:outline-none"
+                    />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button
+                    type="button"
+                    onclick="closeEditSavedModal()"
+                    class="w-full rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-pink-800 py-2.5 px-3 text-xs font-bold transition"
+                >
+                    Hủy
+                </button>
+                <button
+                    type="button"
+                    onclick="saveEditedSavedRow()"
+                    class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                >
+                    Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- MODAL 3: CHỤP HÌNH / TẢI ẢNH CHO ĐƠN                      -->
     <!-- ========================================================= -->
     <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
@@ -562,6 +672,7 @@
                 draftRows: [],
                 savedRows: [],
                 editingRowId: null,
+                editingSavedRowId: null,
                 cameraTargetRowId: null,
                 mediaStream: null,
                 pendingDeleteAction: null
@@ -1093,50 +1204,73 @@
             };
 
             // =========================================================
-            // MODAL NHẬP THÊM SỐ LƯỢNG ĐÃ MAY
+            // MODAL SỬA ĐƠN Ở TRANG 2
             // =========================================================
-            function getAllCombinedOrders() {
-                const drafts = state.draftRows.map((r) => ({ source: 'draft', row: r }));
-                const saved = state.savedRows.map((r) => ({ source: 'saved', row: r }));
-                return drafts.concat(saved);
-            }
+            window.openEditSavedModal = function (rowId) {
+                const target = state.savedRows.find((r) => r.id === rowId);
+                if (!target) return;
 
-            window.openAddSewnModal = function () {
-                const combined = getAllCombinedOrders();
-                if (!combined.length) {
-                    showToast('Chưa có đơn nào để nhập thêm số lượng may');
+                state.editingSavedRowId = rowId;
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = v ?? '';
+                };
+
+                setVal('edit-saved-ma-don', target.maDon || '');
+                setVal('edit-saved-vong-dau', target.vongDau && target.vongDau !== '-' ? target.vongDau : '');
+                setVal('edit-saved-p', target.p && target.p !== '-' ? target.p : '');
+                setVal('edit-saved-sl-don', target.slDon ?? target.slGhi ?? 0);
+                setVal('edit-saved-sl-may', target.slMay ?? target.soLuongMay ?? 0);
+                setVal('edit-saved-don-gia', target.donGia ?? 200);
+                setVal('edit-saved-ma-mau', target.maMau ?? target.hangBu ?? '');
+
+                const subEl = document.getElementById('edit-saved-subtitle');
+                if (subEl) subEl.textContent = 'Đang chỉnh sửa đơn: ' + (target.maDon || '-');
+
+                document.getElementById('edit-saved-modal')?.classList.remove('hidden');
+                setTimeout(() => document.getElementById('edit-saved-ma-don')?.focus(), 40);
+            };
+
+            window.closeEditSavedModal = function () {
+                state.editingSavedRowId = null;
+                document.getElementById('edit-saved-modal')?.classList.add('hidden');
+            };
+
+            window.saveEditedSavedRow = function () {
+                if (!state.editingSavedRowId) return;
+                const idx = state.savedRows.findIndex((r) => r.id === state.editingSavedRowId);
+                if (idx === -1) {
+                    window.closeEditSavedModal();
                     return;
                 }
 
-                const selectEl = document.getElementById('add-sewn-select');
-                const qtyEl = document.getElementById('add-sewn-qty');
-                if (!selectEl) return;
+                const maDon = (document.getElementById('edit-saved-ma-don')?.value || '').trim() || 'ĐƠN MỚI';
+                const vongDau = (document.getElementById('edit-saved-vong-dau')?.value || '').trim() || '-';
+                const p = (document.getElementById('edit-saved-p')?.value || '').trim() || '-';
+                const slDon = toNonNegativeInt(document.getElementById('edit-saved-sl-don')?.value);
+                const slMay = toNonNegativeInt(document.getElementById('edit-saved-sl-may')?.value);
+                const rawDg = (document.getElementById('edit-saved-don-gia')?.value ?? '').trim();
+                const donGia = rawDg === '' ? 200 : toNonNegativeInt(rawDg);
+                const maMau = (document.getElementById('edit-saved-ma-mau')?.value || '').trim();
 
-                selectEl.innerHTML = combined
-                    .map((item) => {
-                        const r = item.row;
-                        const tag = item.source === 'saved' ? '[Đã lưu] ' : '';
-                        const maDon = r.maDon || '-';
-                        const vongDau = r.vongDau || '-';
-                        const p = r.p || '-';
-                        const maMau = r.maMau ?? r.hangBu ?? '-';
-                        const slDon = toNonNegativeInt(r.slDon ?? r.slGhi);
-                        const slMay = toNonNegativeInt(r.slMay ?? r.soLuongMay);
-                        const label =
-                            tag +
-                            'Mã: ' + maDon +
-                            ' | VĐ: ' + vongDau +
-                            ' | P: ' + p +
-                            (maMau ? ' | Màu: ' + maMau : '') +
-                            ' (' + slMay + '/' + slDon + ')';
-                        return '<option value="' + escapeHtml(item.source + ':' + r.id) + '">' + escapeHtml(label) + '</option>';
-                    })
-                    .join('');
+                state.savedRows[idx] = Object.assign({}, state.savedRows[idx], {
+                    maDon: maDon,
+                    vongDau: vongDau,
+                    p: p,
+                    slDon: slDon,
+                    slGhi: slDon,
+                    slMay: slMay,
+                    soLuongMay: slMay,
+                    donGia: donGia,
+                    maMau: maMau,
+                    updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                });
 
-                if (qtyEl) qtyEl.value = '';
-                window.handleAddSewnSelectChange();
-                document.getElementById('add-sewn-modal')?.classList.remove('hidden');
-                setTimeout(() => qtyEl?.focus(), 40);
+                persistSavedRows();
+                renderDraftPage();
+                renderSavedPage();
+                window.closeEditSavedModal();
+                showToast('Đã cập nhật đơn đã lưu');
             };
 
             window.closeAddSewnModal = function () {
@@ -1328,6 +1462,13 @@
                         ? '<p class="text-[10px] font-extrabold text-red-100 mt-1">ĐÃ ĐỦ SỐ LƯỢNG MAY</p>'
                         : '');
 
+                const savedTopActionsHtml = mode === 'saved'
+                    ? '<div class="flex items-center gap-1 shrink-0">' +
+                      '<button type="button" onclick="openEditSavedModal(\'' + safeId + '\')" class="' + actionBtnClass + '">Sửa</button>' +
+                      '<button type="button" onclick="' + deleteHandler + '" class="' + deleteBtnClass + '">Xóa</button>' +
+                      '</div>'
+                    : '';
+
                 return (
                     '<article class="' + cardClass + '">' +
                     '<div class="flex items-start justify-between gap-2">' +
@@ -1360,9 +1501,7 @@
                     actionButtonsHtml +
                     '</div>' +
                     '</div>' +
-                    (mode === 'saved'
-                        ? '<button type="button" onclick="' + deleteHandler + '" class="' + deleteBtnClass + ' shrink-0">Xóa</button>'
-                        : '') +
+                    savedTopActionsHtml +
                     '</div>' +
                     '<!-- Thứ tự chỉ số: 5. SL đơn -> 6. SL may -> 7. Đơn giá -> 8. Thành tiền -->' +
                     '<div class="' + subBoxClass + '">' +
