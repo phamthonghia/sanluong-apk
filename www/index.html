@@ -1594,7 +1594,40 @@
                 if (label) label.textContent = 'Bắt đầu nói';
             }
 
-            window.toggleCounterVoiceInput = function () {
+            async function startNativeCapacitorVoice(transcriptEl, onSpokenText) {
+    const nativeSpeech = window.Capacitor?.Plugins?.SpeechRecognition;
+    if (!nativeSpeech) return false;
+
+    const avail = await nativeSpeech.available().catch(() => ({ available: false }));
+    if (!avail?.available) {
+        throw new Error('Máy chưa hỗ trợ nhận diện giọng nói native');
+    }
+
+    const perm = await nativeSpeech.checkPermissions().catch(() => ({ speechRecognition: 'prompt' }));
+    if (perm.speechRecognition !== 'granted') {
+        const req = await nativeSpeech.requestPermissions().catch(() => ({ speechRecognition: 'denied' }));
+        if (req.speechRecognition !== 'granted') {
+            throw new Error('Chưa được cấp quyền Micrô');
+        }
+    }
+
+    if (transcriptEl) transcriptEl.textContent = 'Đang nghe (Native)... hãy nói số lượng';
+
+    const res = await nativeSpeech.start({
+        language: 'vi-VN',
+        maxResults: 3,
+        partialResults: false,
+        popup: true
+    });
+
+    const text = Array.isArray(res?.matches) && res.matches.length ? res.matches[0] : '';
+    if (text && typeof onSpokenText === 'function') {
+        onSpokenText(text);
+    }
+    return true;
+}
+
+window.toggleCounterVoiceInput = async function () {
                 const transcriptEl = document.getElementById('voice-counter-transcript');
                 if (state.isVoiceListening) {
                     stopCounterVoiceInput();
