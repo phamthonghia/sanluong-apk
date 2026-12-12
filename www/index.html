@@ -40,9 +40,9 @@
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <div class="rounded-2xl bg-white border border-pink-100 p-2.5 text-center shadow-2xs">
-                        <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Mã màu</p>
-                        <p id="stat-draft-bu" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
+                            <circle cx="12" cy="13" r="3.5" />
+                        </svg>
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm font-extrabold text-pink-950 truncate">Ghi Sản Lượng Hình Ảnh</h1>
@@ -94,12 +94,12 @@
                     <p id="stat-draft-may" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
                 </div>
                 <div class="rounded-2xl bg-white border border-pink-100 p-2.5 text-center shadow-2xs">
-                    <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Hàng bù</p>
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Mã màu</p>
                     <p id="stat-draft-bu" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
                 </div>
             </div>
 
-            <!-- Form 6 ô nhập liệu nhanh -->
+            <!-- Form 7 ô nhập liệu nhanh theo đúng thứ tự chuẩn -->
             <div class="rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs">
                 <div class="flex items-center justify-between mb-2">
                     <h2 id="form-heading" class="text-xs font-extrabold text-pink-950">Nhập thông tin đơn mới</h2>
@@ -114,6 +114,7 @@
 
                 <form id="quick-entry-form" onsubmit="handleFormSubmit(event)" class="space-y-2.5">
                     <div class="grid grid-cols-3 gap-2 items-stretch">
+                        <!-- 1. Mã đơn -->
                         <div class="flex flex-col justify-between">
                             <label for="field-ma-don" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">1. Mã đơn</label>
                             <input
@@ -129,8 +130,27 @@
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
                         </div>
+
+                        <!-- 2. Vòng đầu (ngay sau Mã đơn) -->
                         <div class="flex flex-col justify-between">
-                            <label for="field-p" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">2. P</label>
+                            <label for="field-vong-dau" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">2. Vòng đầu</label>
+                            <input
+                                id="field-vong-dau"
+                                type="text"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
+                                enterkeyhint="next"
+                                placeholder="VD: 52"
+                                onkeydown="handleFieldKeydown(event, 1)"
+                                onbeforeinput="handleFieldBeforeInput(event, 1)"
+                                oninput="handleFieldInput(event, 1)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+
+                        <!-- 3. P (bàn phím số) -->
+                        <div class="flex flex-col justify-between">
+                            <label for="field-p" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">3. P</label>
                             <input
                                 id="field-p"
                                 type="text"
@@ -138,48 +158,40 @@
                                 pattern="[0-9]*"
                                 enterkeyhint="next"
                                 placeholder="VD: 12"
-                                onkeydown="handleFieldKeydown(event, 1)"
-                                onbeforeinput="handleFieldBeforeInput(event, 1)"
-                                oninput="handleFieldInput(event, 1)"
-                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
-                            />
-                        </div>
-                        <div class="flex flex-col justify-between">
-                            <label for="field-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">3. SL Ghi</label>
-                            <input
-                                id="field-sl-may"
-                                type="number"
-                                min="0"
-                                step="1"
-                                enterkeyhint="next"
-                                placeholder="0"
                                 onkeydown="handleFieldKeydown(event, 2)"
                                 onbeforeinput="handleFieldBeforeInput(event, 2)"
                                 oninput="handleFieldInput(event, 2)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
                         </div>
+
+                        <!-- 4. SL đơn -->
                         <div class="flex flex-col justify-between">
-                            <label for="field-don-gia" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">4. Đơn giá (đ)</label>
+                            <label for="field-sl-don" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">4. SL đơn</label>
                             <input
-                                id="field-don-gia"
+                                id="field-sl-don"
                                 type="number"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
                                 min="0"
                                 step="1"
-                                value="200"
                                 enterkeyhint="next"
-                                placeholder="200"
+                                placeholder="0"
                                 onkeydown="handleFieldKeydown(event, 3)"
                                 onbeforeinput="handleFieldBeforeInput(event, 3)"
                                 oninput="handleFieldInput(event, 3)"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
                         </div>
+
+                        <!-- 5. SL may -->
                         <div class="flex flex-col justify-between">
-                            <label for="field-ghi-chu" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">5. Số lượng may</label>
+                            <label for="field-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">5. SL may</label>
                             <input
-                                id="field-ghi-chu"
+                                id="field-sl-may"
                                 type="number"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
                                 min="0"
                                 step="1"
                                 enterkeyhint="next"
@@ -190,13 +202,35 @@
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-pink-50 px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
                             />
                         </div>
+
+                        <!-- 6. Đơn giá -->
                         <div class="flex flex-col justify-between">
-                            <label for="field-hang-bu" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">6. Mã màu</label>
+                            <label for="field-don-gia" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">6. Đơn giá (đ)</label>
                             <input
-                                id="field-hang-bu"
+                                id="field-don-gia"
+                                type="number"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
+                                min="0"
+                                step="1"
+                                value="200"
+                                enterkeyhint="next"
+                                placeholder="200"
+                                onkeydown="handleFieldKeydown(event, 5)"
+                                onbeforeinput="handleFieldBeforeInput(event, 5)"
+                                oninput="handleFieldInput(event, 5)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+
+                        <!-- 7. Mã màu (ô cuối cùng - nhấn Enter tự mở chụp ảnh) -->
+                        <div class="col-span-3 flex flex-col justify-between">
+                            <label for="field-ma-mau" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">7. Mã màu</label>
+                            <input
+                                id="field-ma-mau"
                                 type="text"
                                 enterkeyhint="done"
-                                placeholder="VD: Đỏ / M01"
+                                placeholder="VD: Đỏ / M01 (Nhấn Enter tự mở camera)"
                                 onkeydown="handleLastFieldKeydown(event)"
                                 onbeforeinput="handleLastFieldBeforeInput(event)"
                                 oninput="handleLastFieldInput(event)"
@@ -243,17 +277,39 @@
             </div>
 
             <!-- Danh sách đơn đang ghi ở Trang 1 -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between px-0.5">
-                    <h2 class="text-xs font-extrabold text-pink-950">Danh sách đơn đang ghi</h2>
+            <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2 px-0.5">
+                    <h2 class="text-xs font-extrabold text-pink-950 pt-0.5">Danh sách đơn đang ghi</h2>
+                    <div class="flex flex-col items-end gap-1.5">
+                        <button
+                            type="button"
+                            onclick="confirmClearAllDrafts()"
+                            class="text-[11px] font-bold text-rose-600 hover:underline"
+                        >
+                            Xoá hết dòng nháp
+                        </button>
+                        <!-- Nút nhập thêm số lượng đã may đặt ngay dưới chữ Xoá hết dòng nháp -->
+                        <button
+                            type="button"
+                            onclick="openAddSewnModal()"
+                            class="inline-flex items-center gap-1 rounded-xl bg-pink-600 hover:bg-pink-700 text-white px-2.5 py-1.5 text-[11px] font-extrabold shadow-xs transition active:scale-95"
+                        >
+                            <span>+ Nhập thêm số lượng đã may</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nút lưu sang Trang 2 -->
+                <div class="flex justify-end px-0.5">
                     <button
                         type="button"
-                        onclick="clearAllDrafts()"
-                        class="text-[11px] font-bold text-rose-600 hover:underline"
+                        onclick="moveAllDraftsToSaved()"
+                        class="w-full rounded-xl border border-pink-300 bg-pink-100/90 hover:bg-pink-200 text-pink-950 py-2 px-3 text-xs font-extrabold transition active:scale-[0.99]"
                     >
-                        Xóa hết dòng nháp
+                        Lưu tất cả dòng nháp sang Trang 2
                     </button>
                 </div>
+
                 <div id="draft-rows-list" class="space-y-2.5"></div>
             </div>
         </section>
@@ -268,13 +324,22 @@
                         <h2 class="text-sm font-extrabold text-pink-950">Dữ liệu sản lượng đã lưu</h2>
                         <p class="text-[11px] text-pink-600">Tổng hợp toàn bộ đơn đã chuyển sang lưu trữ</p>
                     </div>
-                    <button
-                        type="button"
-                        onclick="clearAllSavedRows()"
-                        class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95"
-                    >
-                        Xóa dữ liệu lưu
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onclick="exportSavedToCsv()"
+                            class="rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95"
+                        >
+                            Xuất Excel
+                        </button>
+                        <button
+                            type="button"
+                            onclick="confirmClearAllSavedRows()"
+                            class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95"
+                        >
+                            Xóa dữ liệu lưu
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Thẻ tổng kết sản lượng đã lưu -->
@@ -299,7 +364,123 @@
         </section>
     </main>
 
-    <!-- Modal chụp hình / tải ảnh cho đơn -->
+    <!-- ========================================================= -->
+    <!-- MODAL 1: NHẬP THÊM SỐ LƯỢNG ĐÃ MAY                        -->
+    <!-- ========================================================= -->
+    <div id="add-sewn-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 border border-pink-100">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-extrabold text-pink-950">Nhập thêm số lượng đã may</h3>
+                    <p class="text-[11px] text-pink-600">Chọn đơn hiện có và nhập số lượng vừa may xong</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeAddSewnModal()"
+                    class="rounded-xl bg-pink-50 hover:bg-pink-100 px-2.5 py-1.5 text-xs font-bold text-pink-800"
+                >
+                    Đóng
+                </button>
+            </div>
+
+            <div class="space-y-2.5">
+                <div>
+                    <label for="add-sewn-select" class="block text-[11px] font-extrabold text-pink-900 mb-1">1. Chọn đơn cần cộng thêm</label>
+                    <select
+                        id="add-sewn-select"
+                        onchange="handleAddSewnSelectChange()"
+                        class="w-full h-11 rounded-xl border-2 border-pink-200 bg-pink-50/60 px-2.5 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:bg-white focus:outline-none"
+                    ></select>
+                </div>
+
+                <!-- Thông tin tóm tắt đơn đang chọn -->
+                <div id="add-sewn-preview" class="rounded-2xl bg-pink-50 border border-pink-200/80 p-2.5 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-pink-700 font-semibold">Đơn chọn:</span>
+                        <span id="preview-order-title" class="font-extrabold text-pink-950">-</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-pink-700 font-semibold">SL đơn / SL may hiện tại:</span>
+                        <span id="preview-order-counts" class="font-extrabold text-pink-950 tabular-nums">0 / 0</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="add-sewn-qty" class="block text-[11px] font-extrabold text-pink-900 mb-1">2. Số lượng vừa may thêm</label>
+                    <input
+                        id="add-sewn-qty"
+                        type="number"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        min="1"
+                        step="1"
+                        placeholder="Nhập số lượng cộng thêm..."
+                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitAddSewnQty(); }"
+                        class="w-full h-12 rounded-xl border-2 border-pink-300 bg-white px-3 text-base font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                    />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button
+                    type="button"
+                    onclick="closeAddSewnModal()"
+                    class="w-full rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-pink-800 py-2.5 px-3 text-xs font-bold transition"
+                >
+                    Hủy
+                </button>
+                <button
+                    type="button"
+                    onclick="submitAddSewnQty()"
+                    class="w-full rounded-xl bg-pink-600 hover:bg-pink-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                >
+                    Cộng thêm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: POPUP XÁC NHẬN XÓA                               -->
+    <!-- ========================================================= -->
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3.5 border border-rose-200">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="confirm-delete-title" class="text-sm font-extrabold text-pink-950">Xác nhận xoá dữ liệu</h3>
+                    <p id="confirm-delete-message" class="text-xs text-pink-800 mt-1 leading-relaxed">
+                        Bạn có chắc chắn muốn xoá mục này không?
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button
+                    type="button"
+                    onclick="closeConfirmDeleteModal()"
+                    class="w-full rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-pink-900 py-2.5 px-3 text-xs font-extrabold transition"
+                >
+                    Hủy
+                </button>
+                <button
+                    type="button"
+                    onclick="executeConfirmedDelete()"
+                    class="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                >
+                    Xác nhận xoá
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: CHỤP HÌNH / TẢI ẢNH CHO ĐƠN                      -->
+    <!-- ========================================================= -->
     <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
         <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
@@ -320,18 +501,22 @@
                 <canvas id="capture-canvas" class="hidden"></canvas>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-3 gap-1.5">
                 <button
                     type="button"
                     id="btn-capture-photo-now"
                     onclick="capturePhotoFromVideo()"
-                    class="w-full rounded-xl bg-pink-600 hover:bg-pink-700 text-white py-2.5 px-3 text-xs font-extrabold transition"
+                    class="w-full rounded-xl bg-pink-600 hover:bg-pink-700 text-white py-2.5 px-2 text-[11px] font-extrabold transition"
                 >
-                    Chụp ảnh ngay
+                    Chụp trực tiếp
                 </button>
-                <label class="w-full rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2.5 px-3 text-xs font-extrabold text-center cursor-pointer transition">
-                    <span>Chọn từ máy</span>
+                <label class="w-full rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 py-2.5 px-2 text-[11px] font-extrabold text-center cursor-pointer transition flex items-center justify-center">
+                    <span>Camera máy</span>
                     <input type="file" accept="image/*" capture="environment" onchange="handlePhotoFileSelect(event)" class="hidden" />
+                </label>
+                <label class="w-full rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2.5 px-2 text-[11px] font-extrabold text-center cursor-pointer transition flex items-center justify-center">
+                    <span>Chọn từ máy</span>
+                    <input type="file" accept="image/*" onchange="handlePhotoFileSelect(event)" class="hidden" />
                 </label>
             </div>
         </div>
@@ -359,13 +544,17 @@
             'use strict';
 
             const STORAGE_KEY = 'ghi_san_luong_saved_rows_v1';
+            const DRAFT_STORAGE_KEY = 'ghi_san_luong_draft_rows_v1';
+
+            // Thứ tự 7 ô nhập liệu: Mã đơn -> Vòng đầu -> P -> SL đơn -> SL may -> Đơn giá -> Mã màu
             const FIELD_IDS = [
                 'field-ma-don',
+                'field-vong-dau',
                 'field-p',
+                'field-sl-don',
                 'field-sl-may',
                 'field-don-gia',
-                'field-ghi-chu',
-                'field-hang-bu'
+                'field-ma-mau'
             ];
 
             const state = {
@@ -374,7 +563,8 @@
                 savedRows: [],
                 editingRowId: null,
                 cameraTargetRowId: null,
-                mediaStream: null
+                mediaStream: null,
+                pendingDeleteAction: null
             };
 
             function showRuntimeError(msg) {
@@ -439,9 +629,9 @@
                     .replace(/'/g, '&#39;');
             }
 
-            function loadSavedRows() {
+            function loadRowsFromStorage(key) {
                 try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
+                    const raw = localStorage.getItem(key);
                     if (!raw) return [];
                     const parsed = JSON.parse(raw);
                     return Array.isArray(parsed) ? parsed : [];
@@ -458,7 +648,13 @@
                 }
             }
 
-            function buildCardThumbnailDataUrl(maDon, p, slMay, hangBu) {
+            function persistDraftRows() {
+                try {
+                    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(state.draftRows));
+                } catch (_) {}
+            }
+
+            function buildCardThumbnailDataUrl(maDon, vongDau, p, slMay, maMau) {
                 try {
                     const c = document.createElement('canvas');
                     c.width = 240;
@@ -471,14 +667,14 @@
                     ctx.strokeRect(8, 8, 224, 164);
                     ctx.fillStyle = '#831843';
                     ctx.font = 'bold 20px Inter, sans-serif';
-                    ctx.fillText(String(maDon || 'ĐƠN').slice(0, 12), 20, 48);
+                    ctx.fillText(String(maDon || 'ĐƠN').slice(0, 12), 20, 44);
                     ctx.fillStyle = '#be185d';
-                    ctx.font = 'bold 15px Inter, sans-serif';
-                    ctx.fillText('P: ' + String(p || '-').slice(0, 12), 20, 78);
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.fillText('VĐ: ' + String(vongDau || '-').slice(0, 8) + ' | P: ' + String(p || '-').slice(0, 8), 20, 74);
                     ctx.fillStyle = '#4c0519';
                     ctx.font = 'bold 14px Inter, sans-serif';
-                    ctx.fillText('SL May: ' + toNonNegativeInt(slMay), 20, 114);
-                    ctx.fillText('Mã màu: ' + String(hangBu || '-').slice(0, 12), 20, 140);
+                    ctx.fillText('SL May: ' + toNonNegativeInt(slMay), 20, 108);
+                    ctx.fillText('Mã màu: ' + String(maMau || '-').slice(0, 12), 20, 136);
                     return c.toDataURL('image/png');
                 } catch (_) {
                     return '';
@@ -643,20 +839,19 @@
             };
 
             function readFormValues() {
-                const slGhi = toNonNegativeInt(document.getElementById('field-sl-may')?.value);
-                const slMayInput = toNonNegativeInt(document.getElementById('field-ghi-chu')?.value);
+                const slDon = toNonNegativeInt(document.getElementById('field-sl-don')?.value);
+                const slMay = toNonNegativeInt(document.getElementById('field-sl-may')?.value);
                 const rawDonGia = (document.getElementById('field-don-gia')?.value ?? '').trim();
                 const donGia = rawDonGia === '' ? 200 : toNonNegativeInt(rawDonGia);
-                const soLuongMay = slMayInput > 0 ? slMayInput : slGhi;
 
                 return {
                     maDon: (document.getElementById('field-ma-don')?.value || '').trim() || 'ĐƠN MỚI',
+                    vongDau: (document.getElementById('field-vong-dau')?.value || '').trim() || '-',
                     p: (document.getElementById('field-p')?.value || '').trim() || '-',
-                    slGhi: slGhi,
-                    soLuongMay: soLuongMay,
+                    slDon: slDon,
+                    slMay: slMay,
                     donGia: donGia,
-                    ghiChu: String(slMayInput),
-                    hangBu: (document.getElementById('field-hang-bu')?.value || '').trim()
+                    maMau: (document.getElementById('field-ma-mau')?.value || '').trim()
                 };
             }
 
@@ -666,11 +861,12 @@
                     if (el) el.value = v ?? '';
                 };
                 setVal('field-ma-don', row.maDon || '');
-                setVal('field-p', row.p || '');
-                setVal('field-sl-may', row.slGhi ?? row.soLuongMay ?? '');
+                setVal('field-vong-dau', row.vongDau && row.vongDau !== '-' ? row.vongDau : '');
+                setVal('field-p', row.p && row.p !== '-' ? row.p : '');
+                setVal('field-sl-don', row.slDon ?? row.slGhi ?? '');
+                setVal('field-sl-may', row.slMay ?? row.soLuongMay ?? '');
                 setVal('field-don-gia', row.donGia ?? 200);
-                setVal('field-ghi-chu', row.soLuongMay ?? row.ghiChu ?? '');
-                setVal('field-hang-bu', row.hangBu ?? '');
+                setVal('field-ma-mau', row.maMau ?? row.hangBu ?? '');
             }
 
             window.clearQuickForm = function () {
@@ -686,12 +882,12 @@
                 return {
                     id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                     maDon: vals.maDon,
+                    vongDau: vals.vongDau,
                     p: vals.p,
-                    slGhi: vals.slGhi,
-                    soLuongMay: vals.soLuongMay,
+                    slDon: vals.slDon,
+                    slMay: vals.slMay,
                     donGia: vals.donGia,
-                    ghiChu: vals.ghiChu,
-                    hangBu: vals.hangBu,
+                    maMau: vals.maMau,
                     photoDataUrl: photoDataUrl || '',
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 };
@@ -702,11 +898,12 @@
                 const rawDonGia = (document.getElementById('field-don-gia')?.value ?? '').trim();
                 const hasAnyInput =
                     (document.getElementById('field-ma-don')?.value || '').trim() !== '' ||
+                    (document.getElementById('field-vong-dau')?.value || '').trim() !== '' ||
                     (document.getElementById('field-p')?.value || '').trim() !== '' ||
-                    vals.slGhi > 0 ||
-                    vals.soLuongMay > 0 ||
+                    vals.slDon > 0 ||
+                    vals.slMay > 0 ||
                     (rawDonGia !== '' && rawDonGia !== '200') ||
-                    vals.hangBu !== '';
+                    vals.maMau !== '';
 
                 if (!hasAnyInput) {
                     showToast('Hãy nhập ít nhất 1 thông tin đơn');
@@ -716,6 +913,7 @@
 
                 const newRow = createRowObject(vals, '');
                 state.draftRows.unshift(newRow);
+                persistDraftRows();
                 renderDraftPage();
                 window.clearQuickForm();
                 showToast('Đã lưu dòng sản lượng');
@@ -772,16 +970,17 @@
                 const current = state.draftRows[idx];
                 const updatedRow = Object.assign({}, current, {
                     maDon: vals.maDon,
+                    vongDau: vals.vongDau,
                     p: vals.p,
-                    slGhi: vals.slGhi,
-                    soLuongMay: vals.soLuongMay,
+                    slDon: vals.slDon,
+                    slMay: vals.slMay,
                     donGia: vals.donGia,
-                    ghiChu: vals.ghiChu,
-                    hangBu: vals.hangBu,
+                    maMau: vals.maMau,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
 
                 state.draftRows[idx] = updatedRow;
+                persistDraftRows();
                 window.cancelEditRow();
                 renderDraftPage();
                 showToast('Đã cập nhật đơn');
@@ -797,21 +996,217 @@
                 window.clearQuickForm();
             };
 
-            window.deleteDraftRow = function (rowId) {
-                if (state.editingRowId === rowId) {
-                    window.cancelEditRow();
-                }
-                state.draftRows = state.draftRows.filter((r) => r.id !== rowId);
-                renderDraftPage();
-                showToast('Đã xóa dòng');
+            // =========================================================
+            // POPUP XÁC NHẬN XÓA (DÙNG CHUNG CHO TẤT CẢ THAO TÁC XÓA)
+            // =========================================================
+            function openConfirmDeleteModal(title, message, onConfirm) {
+                state.pendingDeleteAction = typeof onConfirm === 'function' ? onConfirm : null;
+                const modal = document.getElementById('confirm-delete-modal');
+                const titleEl = document.getElementById('confirm-delete-title');
+                const msgEl = document.getElementById('confirm-delete-message');
+                if (titleEl) titleEl.textContent = title || 'Xác nhận xoá';
+                if (msgEl) msgEl.textContent = message || 'Bạn có chắc chắn muốn xoá dữ liệu này không?';
+                modal?.classList.remove('hidden');
+            }
+
+            window.closeConfirmDeleteModal = function () {
+                state.pendingDeleteAction = null;
+                document.getElementById('confirm-delete-modal')?.classList.add('hidden');
             };
 
-            window.clearAllDrafts = function () {
-                if (!state.draftRows.length) return;
-                state.draftRows = [];
-                window.cancelEditRow();
+            window.executeConfirmedDelete = function () {
+                const action = state.pendingDeleteAction;
+                window.closeConfirmDeleteModal();
+                if (typeof action === 'function') {
+                    action();
+                }
+            };
+
+            window.confirmDeleteDraftRow = function (rowId) {
+                const target = state.draftRows.find((r) => r.id === rowId);
+                if (!target) return;
+                openConfirmDeleteModal(
+                    'Xoá dòng nháp',
+                    'Bạn có chắc chắn muốn xoá đơn "' + (target.maDon || '-') + '" (Vòng đầu: ' + (target.vongDau || '-') + ', P: ' + (target.p || '-') + ') không?',
+                    function () {
+                        if (state.editingRowId === rowId) {
+                            window.cancelEditRow();
+                        }
+                        state.draftRows = state.draftRows.filter((r) => r.id !== rowId);
+                        persistDraftRows();
+                        renderDraftPage();
+                        showToast('Đã xoá dòng nháp');
+                    }
+                );
+            };
+
+            window.confirmClearAllDrafts = function () {
+                if (!state.draftRows.length) {
+                    showToast('Không có dòng nháp nào để xoá');
+                    return;
+                }
+                openConfirmDeleteModal(
+                    'Xoá hết dòng nháp',
+                    'Bạn có chắc chắn muốn xoá toàn bộ ' + state.draftRows.length + ' dòng nháp đang ghi ở Trang 1 không? Thao tác này không thể hoàn tác.',
+                    function () {
+                        state.draftRows = [];
+                        persistDraftRows();
+                        window.cancelEditRow();
+                        renderDraftPage();
+                        showToast('Đã xoá toàn bộ dòng nháp');
+                    }
+                );
+            };
+
+            window.confirmDeleteSavedRow = function (rowId) {
+                const target = state.savedRows.find((r) => r.id === rowId);
+                if (!target) return;
+                openConfirmDeleteModal(
+                    'Xoá đơn đã lưu',
+                    'Bạn có chắc chắn muốn xoá đơn "' + (target.maDon || '-') + '" (Vòng đầu: ' + (target.vongDau || '-') + ', P: ' + (target.p || '-') + ') khỏi danh sách đã lưu không?',
+                    function () {
+                        state.savedRows = state.savedRows.filter((r) => r.id !== rowId);
+                        persistSavedRows();
+                        renderDraftPage();
+                        renderSavedPage();
+                        showToast('Đã xoá đơn khỏi mục đã lưu');
+                    }
+                );
+            };
+
+            window.confirmClearAllSavedRows = function () {
+                if (!state.savedRows.length) {
+                    showToast('Chưa có dữ liệu lưu nào để xoá');
+                    return;
+                }
+                openConfirmDeleteModal(
+                    'Xoá toàn bộ dữ liệu đã lưu',
+                    'Bạn có chắc chắn muốn xoá sạch ' + state.savedRows.length + ' đơn đã lưu ở Trang 2 không? Thao tác này không thể hoàn tác.',
+                    function () {
+                        state.savedRows = [];
+                        persistSavedRows();
+                        renderDraftPage();
+                        renderSavedPage();
+                        showToast('Đã xoá toàn bộ dữ liệu đã lưu');
+                    }
+                );
+            };
+
+            // =========================================================
+            // MODAL NHẬP THÊM SỐ LƯỢNG ĐÃ MAY
+            // =========================================================
+            function getAllCombinedOrders() {
+                const drafts = state.draftRows.map((r) => ({ source: 'draft', row: r }));
+                const saved = state.savedRows.map((r) => ({ source: 'saved', row: r }));
+                return drafts.concat(saved);
+            }
+
+            window.openAddSewnModal = function () {
+                const combined = getAllCombinedOrders();
+                if (!combined.length) {
+                    showToast('Chưa có đơn nào để nhập thêm số lượng may');
+                    return;
+                }
+
+                const selectEl = document.getElementById('add-sewn-select');
+                const qtyEl = document.getElementById('add-sewn-qty');
+                if (!selectEl) return;
+
+                selectEl.innerHTML = combined
+                    .map((item) => {
+                        const r = item.row;
+                        const tag = item.source === 'saved' ? '[Đã lưu] ' : '';
+                        const maDon = r.maDon || '-';
+                        const vongDau = r.vongDau || '-';
+                        const p = r.p || '-';
+                        const maMau = r.maMau ?? r.hangBu ?? '-';
+                        const slDon = toNonNegativeInt(r.slDon ?? r.slGhi);
+                        const slMay = toNonNegativeInt(r.slMay ?? r.soLuongMay);
+                        const label =
+                            tag +
+                            'Mã: ' + maDon +
+                            ' | VĐ: ' + vongDau +
+                            ' | P: ' + p +
+                            (maMau ? ' | Màu: ' + maMau : '') +
+                            ' (' + slMay + '/' + slDon + ')';
+                        return '<option value="' + escapeHtml(item.source + ':' + r.id) + '">' + escapeHtml(label) + '</option>';
+                    })
+                    .join('');
+
+                if (qtyEl) qtyEl.value = '';
+                window.handleAddSewnSelectChange();
+                document.getElementById('add-sewn-modal')?.classList.remove('hidden');
+                setTimeout(() => qtyEl?.focus(), 40);
+            };
+
+            window.closeAddSewnModal = function () {
+                document.getElementById('add-sewn-modal')?.classList.add('hidden');
+            };
+
+            window.handleAddSewnSelectChange = function () {
+                const selectEl = document.getElementById('add-sewn-select');
+                const titleEl = document.getElementById('preview-order-title');
+                const countsEl = document.getElementById('preview-order-counts');
+                if (!selectEl || !titleEl || !countsEl) return;
+
+                const val = selectEl.value || '';
+                const [source, id] = val.split(':');
+                const pool = source === 'saved' ? state.savedRows : state.draftRows;
+                const row = pool.find((r) => r.id === id);
+                if (!row) return;
+
+                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const maMau = row.maMau ?? row.hangBu ?? '-';
+                titleEl.textContent =
+                    'Mã: ' + (row.maDon || '-') +
+                    ' • VĐ: ' + (row.vongDau || '-') +
+                    ' • P: ' + (row.p || '-') +
+                    (maMau && maMau !== '-' ? ' • Màu: ' + maMau : '');
+                countsEl.textContent = slDon + ' đơn / ' + slMay + ' đã may';
+            };
+
+            window.submitAddSewnQty = function () {
+                const selectEl = document.getElementById('add-sewn-select');
+                const qtyEl = document.getElementById('add-sewn-qty');
+                const addQty = toNonNegativeInt(qtyEl?.value);
+
+                if (addQty <= 0) {
+                    showToast('Vui lòng nhập số lượng may thêm lớn hơn 0');
+                    qtyEl?.focus();
+                    return;
+                }
+
+                const val = selectEl?.value || '';
+                const [source, id] = val.split(':');
+                const pool = source === 'saved' ? state.savedRows : state.draftRows;
+                const idx = pool.findIndex((r) => r.id === id);
+
+                if (idx === -1) {
+                    showToast('Không tìm thấy đơn được chọn');
+                    return;
+                }
+
+                const current = pool[idx];
+                const oldMay = toNonNegativeInt(current.slMay ?? current.soLuongMay);
+                const newMay = oldMay + addQty;
+
+                pool[idx] = Object.assign({}, current, {
+                    slMay: newMay,
+                    soLuongMay: newMay,
+                    updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                });
+
+                if (source === 'saved') {
+                    persistSavedRows();
+                } else {
+                    persistDraftRows();
+                }
+
                 renderDraftPage();
-                showToast('Đã xóa toàn bộ dòng đang ghi');
+                renderSavedPage();
+                window.closeAddSewnModal();
+                showToast('Đã cộng thêm +' + addQty + ' (Tổng SL may: ' + newMay + ')');
             };
 
             window.moveAllDraftsToSaved = function () {
@@ -828,28 +1223,159 @@
                 );
                 state.savedRows = cloned.concat(state.savedRows);
                 state.draftRows = [];
-                window.cancelEditRow();
+                persistDraftRows();
                 persistSavedRows();
+                window.cancelEditRow();
                 renderDraftPage();
                 renderSavedPage();
                 window.switchPage(2);
-                showToast('Đã chuyển ' + cloned.length + ' đơn sang Trang 2');
+                showToast('Đã lưu ' + cloned.length + ' đơn sang Trang 2');
             };
 
-            window.deleteSavedRow = function (rowId) {
-                state.savedRows = state.savedRows.filter((r) => r.id !== rowId);
-                persistSavedRows();
-                renderSavedPage();
-                showToast('Đã xóa đơn khỏi mục đã lưu');
+            window.exportSavedToCsv = function () {
+                if (!state.savedRows.length) {
+                    showToast('Chưa có dữ liệu đã lưu để xuất');
+                    return;
+                }
+                const headers = ['STT', 'Mã đơn', 'Vòng đầu', 'P', 'SL đơn', 'SL may', 'Đơn giá', 'Mã màu', 'Thành tiền'];
+                const rows = state.savedRows.map((r, i) => {
+                    const slDon = toNonNegativeInt(r.slDon ?? r.slGhi);
+                    const slMay = toNonNegativeInt(r.slMay ?? r.soLuongMay);
+                    const dg = toNonNegativeInt(r.donGia || 200);
+                    const amount = slMay * dg;
+                    return [
+                        i + 1,
+                        '"' + String(r.maDon || '').replace(/"/g, '""') + '"',
+                        '"' + String(r.vongDau || '-').replace(/"/g, '""') + '"',
+                        '"' + String(r.p || '-').replace(/"/g, '""') + '"',
+                        slDon,
+                        slMay,
+                        dg,
+                        '"' + String(r.maMau ?? r.hangBu ?? '').replace(/"/g, '""') + '"',
+                        amount
+                    ].join(',');
+                });
+
+                const csvContent = '\uFEFF' + [headers.join(',')].concat(rows).join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'san-luong-may-' + new Date().toISOString().slice(0, 10) + '.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Đã xuất file Excel (CSV)');
             };
 
-            window.clearAllSavedRows = function () {
-                if (!state.savedRows.length) return;
-                state.savedRows = [];
-                persistSavedRows();
-                renderSavedPage();
-                showToast('Đã xóa toàn bộ dữ liệu đã lưu');
-            };
+            function renderOrderCardHtml(row, idx, mode) {
+                const rowNo = idx + 1;
+                const safeId = escapeHtml(row.id);
+                const maDon = row.maDon || '-';
+                const vongDau = row.vongDau || '-';
+                const p = row.p || '-';
+                const maMau = row.maMau ?? row.hangBu ?? '';
+                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const dg = toNonNegativeInt(row.donGia || 200);
+                const amount = slMay * dg;
+                const isCompleted = slDon > 0 && slMay >= slDon;
+                const camLabel = row.photoDataUrl ? 'Chụp lại' : 'Chụp ảnh';
+                const imgSrc =
+                    row.photoDataUrl ||
+                    buildCardThumbnailDataUrl(maDon, vongDau, p, slMay, maMau);
+
+                const cardClass = isCompleted
+                    ? 'rounded-2xl bg-red-600 border-2 border-red-700 p-3 shadow-sm text-white space-y-2.5'
+                    : 'rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs text-pink-950 space-y-2.5';
+
+                const subBoxClass = isCompleted
+                    ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
+                    : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
+
+                const cellClass = isCompleted
+                    ? 'rounded-lg bg-red-800/80 py-1.5 px-1 border border-red-400/50 flex flex-col justify-between text-center'
+                    : 'rounded-lg bg-white py-1.5 px-1 border border-pink-100 flex flex-col justify-between text-center';
+
+                const labelClass = isCompleted
+                    ? 'block text-[10px] text-red-100 font-bold leading-tight'
+                    : 'block text-[10px] text-pink-600 font-bold leading-tight';
+
+                const valClass = isCompleted
+                    ? 'text-[11px] font-extrabold text-white tabular-nums mt-0.5'
+                    : 'text-[11px] font-extrabold text-pink-950 tabular-nums mt-0.5';
+
+                const actionBtnClass = isCompleted
+                    ? 'h-7 inline-flex items-center rounded-lg bg-red-800 hover:bg-red-900 border border-red-300/50 px-2 text-[10px] font-extrabold text-white transition'
+                    : 'h-7 inline-flex items-center rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-900 px-2 text-[10px] font-extrabold transition';
+
+                const deleteBtnClass = isCompleted
+                    ? 'h-7 inline-flex items-center rounded-lg bg-red-900 hover:bg-red-950 border border-red-300/50 px-2 text-[10px] font-bold text-white transition'
+                    : 'h-7 inline-flex items-center rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 px-2 text-[10px] font-bold transition';
+
+                const deleteHandler = mode === 'draft'
+                    ? 'confirmDeleteDraftRow(\'' + safeId + '\')'
+                    : 'confirmDeleteSavedRow(\'' + safeId + '\')';
+
+                const actionButtonsHtml = mode === 'draft'
+                    ? '<div class="flex items-center gap-1 mt-1.5 flex-wrap">' +
+                      '<button type="button" onclick="openCameraForRow(\'' + safeId + '\')" class="' + actionBtnClass + '">' + camLabel + '</button>' +
+                      '<button type="button" onclick="startEditDraftRow(\'' + safeId + '\')" class="' + actionBtnClass + '">Sửa đơn</button>' +
+                      '<button type="button" onclick="' + deleteHandler + '" class="' + deleteBtnClass + '">Xóa</button>' +
+                      '</div>'
+                    : (isCompleted
+                        ? '<p class="text-[10px] font-extrabold text-red-100 mt-1">ĐÃ ĐỦ SỐ LƯỢNG MAY</p>'
+                        : '');
+
+                return (
+                    '<article class="' + cardClass + '">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="flex items-start gap-2 min-w-0">' +
+                    '<!-- 1. Ảnh đơn -->' +
+                    '<button type="button" onclick="openLightboxById(\'' + safeId + '\', \'' + mode + '\')" class="w-12 h-12 rounded-xl overflow-hidden border ' +
+                    (isCompleted ? 'border-red-300 bg-red-800' : 'border-pink-200 bg-pink-50') +
+                    ' shrink-0 focus:outline-none">' +
+                    '<img src="' + escapeHtml(imgSrc) + '" alt="Ảnh đơn ' + escapeHtml(maDon) + '" class="w-full h-full object-cover" />' +
+                    '</button>' +
+                    '<div class="min-w-0">' +
+                    '<!-- Thứ tự: 2. Mã đơn -> 3. Vòng đầu -> 4. P -> Mã màu -->' +
+                    '<div class="flex items-center gap-1 flex-wrap">' +
+                    '<span class="text-[11px] font-extrabold ' + (isCompleted ? 'text-red-100' : 'text-pink-500') + '">#' + rowNo + '</span>' +
+                    '<span class="h-6 inline-flex items-center rounded-lg ' +
+                    (isCompleted ? 'bg-red-800 text-white border border-red-300/40' : 'bg-pink-100 text-pink-950') +
+                    ' px-2 text-xs font-extrabold truncate">Mã: ' + escapeHtml(maDon) + '</span>' +
+                    '<span class="h-6 inline-flex items-center rounded-lg ' +
+                    (isCompleted ? 'bg-red-800 text-amber-100 border border-red-300/40' : 'bg-rose-100 text-rose-950') +
+                    ' px-2 text-xs font-extrabold shrink-0">VĐ: ' + escapeHtml(vongDau) + '</span>' +
+                    '<span class="h-6 inline-flex items-center rounded-lg ' +
+                    (isCompleted ? 'bg-red-900 text-red-50 border border-red-300/40' : 'bg-fuchsia-100 text-fuchsia-950') +
+                    ' px-2 text-xs font-extrabold shrink-0">P: ' + escapeHtml(p) + '</span>' +
+                    (maMau
+                        ? '<span class="h-6 inline-flex items-center rounded-lg ' +
+                          (isCompleted ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-900 border border-amber-300') +
+                          ' px-2 text-[11px] font-extrabold shrink-0">Màu: ' + escapeHtml(maMau) + '</span>'
+                        : '') +
+                    '</div>' +
+                    actionButtonsHtml +
+                    '</div>' +
+                    '</div>' +
+                    (mode === 'saved'
+                        ? '<button type="button" onclick="' + deleteHandler + '" class="' + deleteBtnClass + ' shrink-0">Xóa</button>'
+                        : '') +
+                    '</div>' +
+                    '<!-- Thứ tự chỉ số: 5. SL đơn -> 6. SL may -> 7. Đơn giá -> 8. Thành tiền -->' +
+                    '<div class="' + subBoxClass + '">' +
+                    '<div class="grid grid-cols-4 gap-1.5 items-stretch">' +
+                    '<div class="' + cellClass + '"><span class="' + labelClass + '">SL Đơn</span><strong class="' + valClass + '">' + slDon + '</strong></div>' +
+                    '<div class="' + cellClass + '"><span class="' + labelClass + '">SL May</span><strong class="' + valClass + '">' + slMay + '</strong></div>' +
+                    '<div class="' + cellClass + '"><span class="' + labelClass + '">Đơn giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
+                    '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</article>'
+                );
+            }
 
             function renderDraftPage() {
                 const listEl = document.getElementById('draft-rows-list');
@@ -859,18 +1385,18 @@
                 const badgeEl = document.getElementById('badge-saved-count');
 
                 let totalMay = 0;
-                let totalBu = 0;
+                let totalMaMau = 0;
 
                 state.draftRows.forEach((r) => {
-                    totalMay += toNonNegativeInt(r.soLuongMay);
-                    if (String(r.hangBu ?? '').trim() !== '') {
-                        totalBu += 1;
+                    totalMay += toNonNegativeInt(r.slMay ?? r.soLuongMay);
+                    if (String(r.maMau ?? r.hangBu ?? '').trim() !== '') {
+                        totalMaMau += 1;
                     }
                 });
 
                 if (countEl) countEl.textContent = String(state.draftRows.length);
                 if (mayEl) mayEl.textContent = String(totalMay);
-                if (buEl) buEl.textContent = String(totalBu);
+                if (buEl) buEl.textContent = String(totalMaMau);
                 if (badgeEl) badgeEl.textContent = String(state.savedRows.length);
 
                 if (!listEl) return;
@@ -884,85 +1410,7 @@
                 }
 
                 listEl.innerHTML = state.draftRows
-                    .map((row, idx) => {
-                        const rowNo = idx + 1;
-                        const safeId = escapeHtml(row.id);
-                        const slDon = toNonNegativeInt(row.slGhi);
-                        const slMay = toNonNegativeInt(row.soLuongMay);
-                        const dg = toNonNegativeInt(row.donGia || 200);
-                        const amount = slMay * dg;
-                        const isCompleted = slDon > 0 && slMay >= slDon;
-                        const camLabel = row.photoDataUrl ? 'Chụp lại' : 'Chụp ảnh';
-                        const imgSrc =
-                            row.photoDataUrl ||
-                            buildCardThumbnailDataUrl(row.maDon, row.p, slMay, row.hangBu);
-
-                        const cardClass = isCompleted
-                            ? 'rounded-2xl bg-red-600 border-2 border-red-700 p-3 shadow-sm text-white space-y-2.5'
-                            : 'rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs text-pink-950 space-y-2.5';
-
-                        const subBoxClass = isCompleted
-                            ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
-                            : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
-
-                        const cellClass = isCompleted
-                            ? 'rounded-lg bg-red-800/80 py-1.5 px-1.5 border border-red-400/50 flex flex-col justify-between text-center'
-                            : 'rounded-lg bg-white py-1.5 px-1.5 border border-pink-100 flex flex-col justify-between text-center';
-
-                        const labelClass = isCompleted
-                            ? 'block text-[10px] text-red-100 font-bold leading-tight'
-                            : 'block text-[10px] text-pink-600 font-bold leading-tight';
-
-                        const valClass = isCompleted
-                            ? 'text-xs font-extrabold text-white tabular-nums mt-0.5'
-                            : 'text-xs font-extrabold text-pink-950 tabular-nums mt-0.5';
-
-                        const actionBtnClass = isCompleted
-                            ? 'h-7 inline-flex items-center rounded-lg bg-red-800 hover:bg-red-900 border border-red-300/50 px-2 text-[10px] font-extrabold text-white transition'
-                            : 'h-7 inline-flex items-center rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-900 px-2 text-[10px] font-extrabold transition';
-
-                        const deleteBtnClass = isCompleted
-                            ? 'h-7 inline-flex items-center rounded-lg bg-red-900 hover:bg-red-950 border border-red-300/50 px-2 text-[10px] font-bold text-white transition'
-                            : 'h-7 inline-flex items-center rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 px-2 text-[10px] font-bold transition';
-
-                        return (
-                            '<article class="' + cardClass + '">' +
-                            '<div class="flex items-center justify-between gap-2">' +
-                            '<div class="flex items-center gap-2 min-w-0">' +
-                            '<button type="button" onclick="openLightboxById(\'' + safeId + '\', \'draft\')" class="w-12 h-12 rounded-xl overflow-hidden border ' +
-                            (isCompleted ? 'border-red-300 bg-red-800' : 'border-pink-200 bg-pink-50') +
-                            ' shrink-0 focus:outline-none">' +
-                            '<img src="' + escapeHtml(imgSrc) + '" alt="Ảnh đơn ' + escapeHtml(row.maDon) + '" class="w-full h-full object-cover" />' +
-                            '</button>' +
-                            '<div class="min-w-0">' +
-                            '<div class="flex items-center gap-1.5 flex-wrap">' +
-                            '<span class="text-[11px] font-extrabold ' + (isCompleted ? 'text-red-100' : 'text-pink-500') + '">#' + rowNo + '</span>' +
-                            '<span class="h-6 inline-flex items-center rounded-lg ' +
-                            (isCompleted ? 'bg-red-800 text-white border border-red-300/40' : 'bg-pink-100 text-pink-950') +
-                            ' px-2 text-xs font-extrabold truncate">Mã: ' + escapeHtml(row.maDon) + '</span>' +
-                            '<span class="h-6 inline-flex items-center rounded-lg ' +
-                            (isCompleted ? 'bg-red-900 text-red-50 border border-red-300/40' : 'bg-fuchsia-100 text-fuchsia-950') +
-                            ' px-2 text-xs font-extrabold shrink-0">P: ' + escapeHtml(row.p) + '</span>' +
-                            '</div>' +
-                            '<div class="flex items-center gap-1 mt-1 flex-wrap">' +
-                            '<button type="button" onclick="openCameraForRow(\'' + safeId + '\')" class="' + actionBtnClass + '">' + camLabel + '</button>' +
-                            '<button type="button" onclick="startEditDraftRow(\'' + safeId + '\')" class="' + actionBtnClass + '">Sửa đơn</button>' +
-                            '<button type="button" onclick="deleteDraftRow(\'' + safeId + '\')" class="' + deleteBtnClass + '">Xóa</button>' +
-                            '</div>' +
-                            '</div>' +
-                            '</div>' +
-                            '</div>' +
-                            '<div class="' + subBoxClass + '">' +
-                            '<div class="grid grid-cols-4 gap-1.5 items-stretch">' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL Đơn</span><strong class="' + valClass + '">' + slDon + '</strong></div>' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL May</span><strong class="' + valClass + '">' + slMay + '</strong></div>' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
-                            '</div>' +
-                            '</div>' +
-                            '</article>'
-                        );
-                    })
+                    .map((row, idx) => renderOrderCardHtml(row, idx, 'draft'))
                     .join('');
             }
 
@@ -977,12 +1425,13 @@
                 let totalAmount = 0;
 
                 state.savedRows.forEach((r) => {
-                    const sl = toNonNegativeInt(r.soLuongMay);
+                    const sl = toNonNegativeInt(r.slMay ?? r.soLuongMay);
                     const dg = toNonNegativeInt(r.donGia || 200);
                     totalMay += sl;
                     totalAmount += sl * dg;
                 });
 
+                if (badgeEl) badgeEl.textContent = String(state.savedRows.length);
                 if (countEl) countEl.textContent = String(state.savedRows.length);
                 if (mayEl) mayEl.textContent = String(totalMay);
                 if (amtEl) amtEl.textContent = formatMoney(totalAmount);
@@ -992,85 +1441,13 @@
                     listEl.innerHTML =
                         '<div class="rounded-2xl border border-dashed border-pink-200 bg-white p-6 text-center">' +
                         '<p class="text-xs font-extrabold text-pink-900">Chưa có dữ liệu sản lượng đã lưu</p>' +
-                        '<p class="text-[11px] text-pink-600 mt-1">Tại Trang 1, bấm <strong>Chuyển sang Trang 2</strong> để lưu toàn bộ đơn.</p>' +
+                        '<p class="text-[11px] text-pink-600 mt-1">Tại Trang 1, bấm <strong>Lưu tất cả dòng nháp sang Trang 2</strong> để lưu trữ.</p>' +
                         '</div>';
                     return;
                 }
 
                 listEl.innerHTML = state.savedRows
-                    .map((row, idx) => {
-                        const rowNo = idx + 1;
-                        const safeId = escapeHtml(row.id);
-                        const slDon = toNonNegativeInt(row.slGhi);
-                        const slMay = toNonNegativeInt(row.soLuongMay);
-                        const dg = toNonNegativeInt(row.donGia || 200);
-                        const amount = slMay * dg;
-                        const isCompleted = slDon > 0 && slMay >= slDon;
-                        const imgSrc =
-                            row.photoDataUrl ||
-                            buildCardThumbnailDataUrl(row.maDon, row.p, slMay, row.hangBu);
-
-                        const cardClass = isCompleted
-                            ? 'rounded-2xl bg-red-600 border-2 border-red-700 p-3 shadow-sm text-white space-y-2.5'
-                            : 'rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs text-pink-950 space-y-2.5';
-
-                        const subBoxClass = isCompleted
-                            ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
-                            : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
-
-                        const cellClass = isCompleted
-                            ? 'rounded-lg bg-red-800/80 py-1.5 px-1.5 border border-red-400/50 flex flex-col justify-between text-center'
-                            : 'rounded-lg bg-white py-1.5 px-1.5 border border-pink-100 flex flex-col justify-between text-center';
-
-                        const labelClass = isCompleted
-                            ? 'block text-[10px] text-red-100 font-bold leading-tight'
-                            : 'block text-[10px] text-pink-600 font-bold leading-tight';
-
-                        const valClass = isCompleted
-                            ? 'text-xs font-extrabold text-white tabular-nums mt-0.5'
-                            : 'text-xs font-extrabold text-pink-950 tabular-nums mt-0.5';
-
-                        const deleteBtnClass = isCompleted
-                            ? 'h-7 inline-flex items-center rounded-lg bg-red-800 hover:bg-red-900 border border-red-300/50 px-2 text-[11px] font-bold text-white shrink-0'
-                            : 'h-7 inline-flex items-center rounded-lg bg-rose-50 hover:bg-rose-100 px-2 text-[11px] font-bold text-rose-700 shrink-0';
-
-                        return (
-                            '<article class="' + cardClass + '">' +
-                            '<div class="flex items-center justify-between gap-2">' +
-                            '<div class="flex items-center gap-2 min-w-0">' +
-                            '<button type="button" onclick="openLightboxById(\'' + safeId + '\', \'saved\')" class="w-12 h-12 rounded-xl overflow-hidden border ' +
-                            (isCompleted ? 'border-red-300 bg-red-800' : 'border-pink-200 bg-pink-50') +
-                            ' shrink-0 focus:outline-none">' +
-                            '<img src="' + escapeHtml(imgSrc) + '" alt="Ảnh đơn ' + escapeHtml(row.maDon) + '" class="w-full h-full object-cover" />' +
-                            '</button>' +
-                            '<div class="min-w-0">' +
-                            '<div class="flex items-center gap-1.5 flex-wrap">' +
-                            '<span class="text-[11px] font-extrabold ' + (isCompleted ? 'text-red-100' : 'text-pink-500') + '">#' + rowNo + '</span>' +
-                            '<span class="h-6 inline-flex items-center rounded-lg ' +
-                            (isCompleted ? 'bg-red-800 text-white border border-red-300/40' : 'bg-pink-100 text-pink-950') +
-                            ' px-2 text-xs font-extrabold truncate">Mã: ' + escapeHtml(row.maDon) + '</span>' +
-                            '<span class="h-6 inline-flex items-center rounded-lg ' +
-                            (isCompleted ? 'bg-red-900 text-red-50 border border-red-300/40' : 'bg-fuchsia-100 text-fuchsia-950') +
-                            ' px-2 text-xs font-extrabold shrink-0">P: ' + escapeHtml(row.p) + '</span>' +
-                            '</div>' +
-                            (isCompleted
-                                ? '<p class="text-[10px] font-extrabold text-red-100 mt-1">ĐÃ ĐỦ SỐ LƯỢNG MAY</p>'
-                                : '') +
-                            '</div>' +
-                            '</div>' +
-                            '<button type="button" onclick="deleteSavedRow(\'' + safeId + '\')" class="' + deleteBtnClass + '">Xóa</button>' +
-                            '</div>' +
-                            '<div class="' + subBoxClass + '">' +
-                            '<div class="grid grid-cols-4 gap-1.5 items-stretch">' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL Đơn</span><strong class="' + valClass + '">' + slDon + '</strong></div>' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL May</span><strong class="' + valClass + '">' + slMay + '</strong></div>' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
-                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
-                            '</div>' +
-                            '</div>' +
-                            '</article>'
-                        );
-                    })
+                    .map((row, idx) => renderOrderCardHtml(row, idx, 'saved'))
                     .join('');
             }
 
@@ -1079,6 +1456,7 @@
                 const idx = state.draftRows.findIndex((r) => r.id === rowId);
                 if (idx !== -1) {
                     state.draftRows[idx].photoDataUrl = dataUrl;
+                    persistDraftRows();
                     renderDraftPage();
                     showToast('Đã gắn ảnh cho đơn');
                 }
@@ -1109,11 +1487,11 @@
                         }
                         statusEl?.classList.add('hidden');
                     } else if (statusEl) {
-                        statusEl.textContent = 'Thiết bị không hỗ trợ camera trực tiếp, hãy bấm "Chọn từ máy".';
+                        statusEl.textContent = 'Hãy bấm "Camera máy" hoặc "Chọn từ máy" bên dưới để chụp ảnh.';
                     }
                 } catch (_) {
                     if (statusEl) {
-                        statusEl.textContent = 'Không mở được camera trực tiếp, bạn có thể bấm "Chọn từ máy".';
+                        statusEl.textContent = 'Không mở được camera trực tiếp, hãy bấm "Camera máy" hoặc "Chọn từ máy".';
                     }
                 }
             };
@@ -1122,7 +1500,7 @@
                 const video = document.getElementById('camera-video');
                 const canvas = document.getElementById('capture-canvas');
                 if (!video || !canvas || !video.videoWidth) {
-                    showToast('Chưa có khung hình camera, hãy thử "Chọn từ máy"');
+                    showToast('Chưa có khung hình, hãy bấm "Camera máy" hoặc "Chọn từ máy"');
                     return;
                 }
                 canvas.width = video.videoWidth;
@@ -1210,9 +1588,22 @@
                 const modal = document.getElementById('lightbox-modal');
                 const img = document.getElementById('lightbox-img');
                 const cap = document.getElementById('lightbox-caption');
-                const src = row.photoDataUrl || buildCardThumbnailDataUrl(row.maDon, row.p, row.soLuongMay, row.hangBu);
+                const src =
+                    row.photoDataUrl ||
+                    buildCardThumbnailDataUrl(
+                        row.maDon,
+                        row.vongDau,
+                        row.p,
+                        row.slMay ?? row.soLuongMay,
+                        row.maMau ?? row.hangBu
+                    );
                 if (img) img.src = src;
-                if (cap) cap.textContent = 'Đơn: ' + (row.maDon || '-') + ' (P: ' + (row.p || '-') + ')';
+                if (cap) {
+                    cap.textContent =
+                        'Đơn: ' + (row.maDon || '-') +
+                        ' | VĐ: ' + (row.vongDau || '-') +
+                        ' | P: ' + (row.p || '-');
+                }
                 modal?.classList.remove('hidden');
             };
 
@@ -1223,7 +1614,8 @@
             document.addEventListener('DOMContentLoaded', function () {
                 const dgEl = document.getElementById('field-don-gia');
                 if (dgEl && !dgEl.value) dgEl.value = '200';
-                state.savedRows = loadSavedRows();
+                state.draftRows = loadRowsFromStorage(DRAFT_STORAGE_KEY);
+                state.savedRows = loadRowsFromStorage(STORAGE_KEY);
                 renderDraftPage();
                 renderSavedPage();
             });
