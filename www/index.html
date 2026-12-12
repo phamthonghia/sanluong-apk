@@ -890,6 +890,7 @@
                 return total;
             };
 
+            // Giữ tương thích nếu có chỗ gọi tên cũ
             window.normalizePlusExpressionInput = function (el) {
                 return window.normalizeSumExpressionInput(el, el?.id === 'edit-saved-sl-don' ? 'edit-sl-don-live-total' : 'sl-don-live-total');
             };
@@ -1004,6 +1005,159 @@
                     }
                 } catch (err) {
                     showRuntimeError(err?.message || err);
+                }
+            };
+
+            // Tách số lượng từ câu nói tiếng Việt (VD: "thêm 25 cái", "15", "cộng thêm 10")
+            function extractQtyFromSpokenText(spoken) {
+                const text = String(spoken ?? '').toLowerCase().trim();
+                if (!text) return 0;
+                const numMatches = text.match(/\d[\d.,\s]*/g);
+                if (numMatches && numMatches.length) {
+                    const lastChunk = numMatches[numMatches.length - 1];
+                    const qty = evaluateSlDonSum(lastChunk);
+                    if (qty > 0) return qty;
+                }
+                const wordMap = {
+                    'một': 1, 'mốt': 1,
+                    'hai': 2,
+                    'ba': 3,
+                    'bốn': 4, 'tư': 4,
+                    'năm': 5, 'lăm': 5, 'nhăm': 5,
+                    'sáu': 6,
+                    'bảy': 7, 'bẩy': 7,
+                    'tám': 8,
+                    'chín': 9,
+                    'mười': 10, 'chục': 10,
+                    'hai mươi': 20, 'ba mươi': 30, 'bốn mươi': 40, 'năm mươi': 50,
+                    'sáu mươi': 60, 'bảy mươi': 70, 'tám mươi': 80, 'chín mươi': 90,
+                    'trăm': 100
+                };
+                const sortedKeys = Object.keys(wordMap).sort((a, b) => b.length - a.length);
+                let total = 0;
+                for (let i = 0; i < sortedKeys.length; i++) {
+                    const k = sortedKeys[i];
+                    if (new RegExp('(^|\\s)' + k + '(\\s|$)').test(text)) {
+                        total += wordMap[k];
+                    }
+                }
+                return total > 0 ? total : 0;
+            }
+
+            function stopCounterVoiceInput() {
+                try {
+                    state.isVoiceListening = false;
+                    if (state.voiceRecognition) {
+                        try { state.voiceRecognition.onresult = null; } catch (_) {}
+                        try { state.voiceRecognition.onerror = null; } catch (_) {}
+                        try { state.voiceRecognition.onend = null; } catch (_) {}
+                        if (typeof state.voiceRecognition.stop === 'function') {
+                            state.voiceRecognition.stop();
+                        }
+                    }
+                } catch (_) {}
+                state.voiceRecognition = null;
+                const dot = document.getElementById('voice-counter-dot');
+                const label = document.getElementById('voice-counter-label');
+                dot?.classList.remove('animate-pulse');
+                if (label) label.textContent = 'Bắt đầu nói';
+            }
+
+            window.toggleCounterVoiceInput = async function () {
+                const transcriptEl = document.getElementById('voice-counter-transcript');
+                if (state.isVoiceListening) {
+                    stopCounterVoiceInput();
+                    return;
+                }
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    if (transcriptEl) transcriptEl.textContent = 'WebView trên máy chưa hỗ trợ SpeechRecognition. Hãy bật quyền Micro trong Cài đặt app hoặc nhập số tay / bấm nút cộng nhanh.';
+                    showToast('WebView không hỗ trợ nhận diện giọng nói');
+                    return;
+                }
+
+                // Chủ động kiểm tra/xin quyền micro trước trên WebView/APK để tránh báo lỗi âm thanh ngay lập tức
+                if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+                    try {
+                        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                        if (micStream && typeof micStream.getTracks === 'function') {
+                            micStream.getTracks().forEach((t) => {
+                                try { t.stop(); } catch (_) {}
+                            });
+                        }
+                    } catch (permErr) {
+                        const errName = permErr?.name || '';
+                        if (transcriptEl) {
+                            transcriptEl.textContent =
+                                errName === 'NotAllowedError' || errName === 'PermissionDeniedError'
+                                    ? 'Chưa có quyền Micro. Hãy vào Cài đặt -> Ứng dụng -> Quyền -> Micrô để bật Cho phép.'
+                                    : 'Không truy cập được micro trên thiết bị. Hãy thử lại hoặc nhập số tay.';
+                        }
+                        showToast('Chưa mở được micro');
+                        return;
+                    }
+                }
+
+                try {
+                    const rec = new SpeechRecognition();
+                    rec.lang = 'vi-VN';
+                    rec.continuous = false;
+                    rec.interimResults = true;
+                    rec.maxAlternatives = 3;
+                    state.voiceRecognition = rec;
+                    state.isVoiceListening = true;
+
+                    const dot = document.getElementById('voice-counter-dot');
+                    const label = document.getElementById('voice-counter-label');
+                    dot?.classList.add('animate-pulse');
+                    if (label) label.textContent = 'Đang nghe...';
+                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng (VD: "thêm 12 cái" hoặc "10")';
+
+                    let hasCommitted = false;
+                    rec.onresult = function (ev) {
+                        if (!ev || !ev.results || !ev.results.length) return;
+                        const lastIdx = ev.results.length - 1;
+                        const resItem = ev.results[lastIdx];
+                        const said = (resItem?.[0]?.transcript || '').trim();
+                        if (!said) return;
+
+                        if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
+
+                        if (resItem.isFinal && !hasCommitted) {
+                            const qty = extractQtyFromSpokenText(said);
+                            if (qty > 0) {
+                                hasCommitted = true;
+                                commitCounterQuantity(qty, 'Giọng nói');
+                                stopCounterVoiceInput();
+                            } else {
+                                showToast('Không nhận ra số trong câu: "' + said + '"');
+                            }
+                        }
+                    };
+                    rec.onerror = function (ev) {
+                        const code = ev?.error || '';
+                        if (transcriptEl) {
+                            if (code === 'not-allowed' || code === 'service-not-allowed') {
+                                transcriptEl.textContent = 'Bị chặn quyền Micro hoặc dịch vụ giọng nói. Hãy kiểm tra quyền Micrô của app và Google Voice.';
+                            } else if (code === 'audio-capture') {
+                                transcriptEl.textContent = 'Không thu được âm thanh từ micro. Hãy kiểm tra micro hoặc nhập số tay.';
+                            } else if (code === 'network') {
+                                transcriptEl.textContent = 'Lỗi mạng khi nhận diện giọng nói. Hãy kiểm tra kết nối hoặc nhập số tay.';
+                            } else if (code === 'no-speech') {
+                                transcriptEl.textContent = 'Chưa nghe thấy tiếng nói, bấm "Bắt đầu nói" và nói lại rõ hơn.';
+                            } else {
+                                transcriptEl.textContent = 'Không nhận được giọng nói (' + (code || 'lỗi thiết bị') + '), thử lại hoặc nhập số tay.';
+                            }
+                        }
+                        stopCounterVoiceInput();
+                    };
+                    rec.onend = function () {
+                        stopCounterVoiceInput();
+                    };
+                    rec.start();
+                } catch (_) {
+                    stopCounterVoiceInput();
+                    showToast('Không thể bật nhận diện giọng nói');
                 }
             };
 
