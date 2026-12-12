@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ghi San Luong</string>
+    <string name="title_activity_main">Ghi San Luong</string>
+    <string name="package_name">com.xuong.sanluong</string>
+    <string name="custom_url_scheme">com.xuong.sanluong</string>
+</resources>

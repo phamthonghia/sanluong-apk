@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghi Sản Lượng Bằng Hình Ảnh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-pink-50 text-pink-950 antialiased selection:bg-pink-200 selection:text-pink-950">
+    <!-- Khung hiển thị lỗi runtime nếu có -->
+    <div id="runtime-error-box" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md rounded-2xl border border-rose-300 bg-rose-50 p-3 shadow-lg">
+        <div class="flex items-start justify-between gap-2">
+            <div>
+                <p class="text-xs font-extrabold text-rose-800">Có lỗi xảy ra trên giao diện</p>
+                <p id="runtime-error-text" class="text-[11px] text-rose-700 mt-0.5 break-words"></p>
+            </div>
+            <button
+                type="button"
+                onclick="hideRuntimeError()"
+                class="shrink-0 rounded-lg bg-rose-100 hover:bg-rose-200 px-2 py-1 text-[11px] font-bold text-rose-800"
+            >
+                Ẩn
+            </button>
+        </div>
+    </div>
+
+    <!-- Khung ứng dụng chính theo tỷ lệ điện thoại -->
+    <main class="mx-auto min-h-screen w-full max-w-md bg-gradient-to-b from-pink-100/80 via-white to-pink-50/70 shadow-xl border-x border-pink-100 flex flex-col">
+        <!-- Thanh điều hướng 2 trang tách biệt -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-pink-100 px-3 pt-3 pb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <div class="rounded-2xl bg-white border border-pink-100 p-2.5 text-center shadow-2xs">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Mã màu</p>
+                        <p id="stat-draft-bu" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm font-extrabold text-pink-950 truncate">Ghi Sản Lượng Hình Ảnh</h1>
+                        <p class="text-[11px] text-pink-600 truncate">Nhập nhanh • Chụp ảnh • Lưu trữ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2 tab chuyển trang -->
+            <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-pink-100/80 p-1">
+                <button
+                    type="button"
+                    id="tab-page-1"
+                    onclick="switchPage(1)"
+                    class="rounded-xl py-2 px-3 text-xs font-extrabold transition bg-pink-600 text-white shadow-xs"
+                >
+                    Trang 1: Ghi sản lượng
+                </button>
+                <button
+                    type="button"
+                    id="tab-page-2"
+                    onclick="switchPage(2)"
+                    class="rounded-xl py-2 px-3 text-xs font-bold transition text-pink-800 hover:bg-white/70 flex items-center justify-center gap-1.5"
+                >
+                    <span>Trang 2: Đã lưu</span>
+                    <span id="badge-saved-count" class="rounded-full bg-white text-pink-700 px-1.5 py-0.5 text-[10px] font-extrabold">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Thông báo nổi ngắn gọn -->
+        <div id="toast-box" class="hidden mx-3 mt-2.5 rounded-xl bg-pink-900 text-white px-3 py-2 text-xs font-semibold shadow-sm flex items-center justify-between gap-2">
+            <span id="toast-message">Đã cập nhật</span>
+            <button type="button" onclick="hideToast()" class="text-[11px] text-pink-200 hover:text-white font-bold">Đóng</button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TRANG 1: GHI SẢN LƯỢNG                                    -->
+        <!-- ========================================================= -->
+        <section id="page-1" class="flex-1 px-3 py-3 space-y-3">
+            <!-- 3 thẻ tóm tắt nhanh -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-2xl bg-white border border-pink-100 p-2.5 text-center shadow-2xs">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Số lượng đơn</p>
+                    <p id="stat-draft-count" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                </div>
+                <div class="rounded-2xl bg-white border border-pink-100 p-2.5 text-center shadow-2xs">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Số lượng may</p>
+                    <p id="stat-draft-may" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                </div>
+                <div class="rounded-2xl bg-white border border-pink-100 p-2.5 text-center shadow-2xs">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-pink-500">Hàng bù</p>
+                    <p id="stat-draft-bu" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Form 6 ô nhập liệu nhanh -->
+            <div class="rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 id="form-heading" class="text-xs font-extrabold text-pink-950">Nhập thông tin đơn mới</h2>
+                    <button
+                        type="button"
+                        onclick="clearQuickForm()"
+                        class="text-[11px] font-bold text-pink-600 hover:text-pink-800"
+                    >
+                        Xóa ô nhập
+                    </button>
+                </div>
+
+                <form id="quick-entry-form" onsubmit="handleFormSubmit(event)" class="space-y-2.5">
+                    <div class="grid grid-cols-3 gap-2 items-stretch">
+                        <div class="flex flex-col justify-between">
+                            <label for="field-ma-don" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">1. Mã đơn</label>
+                            <input
+                                id="field-ma-don"
+                                type="text"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
+                                enterkeyhint="next"
+                                placeholder="VD: 01"
+                                onkeydown="handleFieldKeydown(event, 0)"
+                                onbeforeinput="handleFieldBeforeInput(event, 0)"
+                                oninput="handleFieldInput(event, 0)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <label for="field-p" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">2. P</label>
+                            <input
+                                id="field-p"
+                                type="text"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
+                                enterkeyhint="next"
+                                placeholder="VD: 12"
+                                onkeydown="handleFieldKeydown(event, 1)"
+                                onbeforeinput="handleFieldBeforeInput(event, 1)"
+                                oninput="handleFieldInput(event, 1)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <label for="field-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">3. SL Ghi</label>
+                            <input
+                                id="field-sl-may"
+                                type="number"
+                                min="0"
+                                step="1"
+                                enterkeyhint="next"
+                                placeholder="0"
+                                onkeydown="handleFieldKeydown(event, 2)"
+                                onbeforeinput="handleFieldBeforeInput(event, 2)"
+                                oninput="handleFieldInput(event, 2)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <label for="field-don-gia" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">4. Đơn giá (đ)</label>
+                            <input
+                                id="field-don-gia"
+                                type="number"
+                                min="0"
+                                step="1"
+                                value="200"
+                                enterkeyhint="next"
+                                placeholder="200"
+                                onkeydown="handleFieldKeydown(event, 3)"
+                                onbeforeinput="handleFieldBeforeInput(event, 3)"
+                                oninput="handleFieldInput(event, 3)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <label for="field-ghi-chu" class="block text-[11px] font-extrabold text-pink-900 mb-1 leading-tight">5. Số lượng may</label>
+                            <input
+                                id="field-ghi-chu"
+                                type="number"
+                                min="0"
+                                step="1"
+                                enterkeyhint="next"
+                                placeholder="0"
+                                onkeydown="handleFieldKeydown(event, 4)"
+                                onbeforeinput="handleFieldBeforeInput(event, 4)"
+                                oninput="handleFieldInput(event, 4)"
+                                class="w-full h-11 rounded-xl border-2 border-pink-200 bg-pink-50 px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
+                            />
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <label for="field-hang-bu" class="block text-[11px] font-extrabold text-amber-800 mb-1 leading-tight">6. Mã màu</label>
+                            <input
+                                id="field-hang-bu"
+                                type="text"
+                                enterkeyhint="done"
+                                placeholder="VD: Đỏ / M01"
+                                onkeydown="handleLastFieldKeydown(event)"
+                                onbeforeinput="handleLastFieldBeforeInput(event)"
+                                oninput="handleLastFieldInput(event)"
+                                class="w-full h-11 rounded-xl border-2 border-amber-400 bg-amber-100 px-2.5 text-sm font-extrabold text-amber-950 placeholder:text-amber-500 placeholder:font-semibold focus:border-amber-600 focus:bg-amber-50 focus:outline-none tabular-nums"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Nút thao tác chính -->
+                    <div id="create-mode-buttons" class="grid grid-cols-2 gap-2 pt-1">
+                        <button
+                            type="submit"
+                            class="w-full rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-900 py-2.5 px-3 text-xs font-extrabold transition active:scale-[0.98]"
+                        >
+                            Lưu dòng
+                        </button>
+                        <button
+                            type="button"
+                            onclick="saveRowAndOpenCamera()"
+                            class="w-full rounded-xl bg-pink-600 hover:bg-pink-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                        >
+                            Lưu & Chụp ảnh
+                        </button>
+                    </div>
+
+                    <!-- Nút khi đang sửa đơn -->
+                    <div id="edit-mode-buttons" class="hidden grid grid-cols-2 gap-2 pt-1">
+                        <button
+                            type="button"
+                            onclick="saveEditedRow()"
+                            class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 text-xs font-extrabold shadow-xs transition active:scale-[0.98]"
+                        >
+                            Lưu sửa đơn
+                        </button>
+                        <button
+                            type="button"
+                            onclick="cancelEditRow()"
+                            class="w-full rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-pink-800 py-2.5 px-3 text-xs font-bold transition active:scale-[0.98]"
+                        >
+                            Hủy sửa
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Danh sách đơn đang ghi ở Trang 1 -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-0.5">
+                    <h2 class="text-xs font-extrabold text-pink-950">Danh sách đơn đang ghi</h2>
+                    <button
+                        type="button"
+                        onclick="clearAllDrafts()"
+                        class="text-[11px] font-bold text-rose-600 hover:underline"
+                    >
+                        Xóa hết dòng nháp
+                    </button>
+                </div>
+                <div id="draft-rows-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TRANG 2: DỮ LIỆU SẢN LƯỢNG ĐÃ LƯU                         -->
+        <!-- ========================================================= -->
+        <section id="page-2" class="hidden flex-1 px-3 py-3 space-y-3">
+            <div class="rounded-2xl bg-white border border-pink-100 p-3 shadow-xs">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-pink-950">Dữ liệu sản lượng đã lưu</h2>
+                        <p class="text-[11px] text-pink-600">Tổng hợp toàn bộ đơn đã chuyển sang lưu trữ</p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="clearAllSavedRows()"
+                        class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95"
+                    >
+                        Xóa dữ liệu lưu
+                    </button>
+                </div>
+
+                <!-- Thẻ tổng kết sản lượng đã lưu -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="rounded-2xl bg-pink-50 border border-pink-100 p-2.5 text-center">
+                        <p class="text-[10px] font-bold uppercase text-pink-600">Số lượng đơn</p>
+                        <p id="stat-saved-count" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-pink-50 border border-pink-100 p-2.5 text-center">
+                        <p class="text-[10px] font-bold uppercase text-pink-600">Số lượng may</p>
+                        <p id="stat-saved-may" class="text-base font-extrabold text-pink-950 mt-0.5">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-pink-50 border border-pink-100 p-2.5 text-center">
+                        <p class="text-[10px] font-bold uppercase text-pink-600">Tổng thành tiền</p>
+                        <p id="stat-saved-amount" class="text-sm font-extrabold text-pink-950 mt-1">0đ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách sản lượng đã lưu -->
+            <div id="saved-rows-list" class="space-y-2.5"></div>
+        </section>
+    </main>
+
+    <!-- Modal chụp hình / tải ảnh cho đơn -->
+    <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-pink-950">Chụp hoặc chọn ảnh đơn</h3>
+                <button
+                    type="button"
+                    onclick="closeCameraModal()"
+                    class="rounded-lg bg-pink-50 hover:bg-pink-100 px-2.5 py-1 text-xs font-bold text-pink-800"
+                >
+                    Đóng
+                </button>
+            </div>
+
+            <p id="camera-status" class="hidden rounded-xl bg-pink-50 px-3 py-2 text-[11px] font-semibold text-pink-800"></p>
+
+            <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-pink-950">
+                <video id="camera-video" autoplay playsinline muted class="h-full w-full object-cover"></video>
+                <canvas id="capture-canvas" class="hidden"></canvas>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button
+                    type="button"
+                    id="btn-capture-photo-now"
+                    onclick="capturePhotoFromVideo()"
+                    class="w-full rounded-xl bg-pink-600 hover:bg-pink-700 text-white py-2.5 px-3 text-xs font-extrabold transition"
+                >
+                    Chụp ảnh ngay
+                </button>
+                <label class="w-full rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 py-2.5 px-3 text-xs font-extrabold text-center cursor-pointer transition">
+                    <span>Chọn từ máy</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handlePhotoFileSelect(event)" class="hidden" />
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xem ảnh phóng to -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-3.5 shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <p id="lightbox-caption" class="text-xs font-extrabold text-pink-950 truncate">Ảnh đơn sản lượng</p>
+                <button
+                    type="button"
+                    onclick="closeLightbox()"
+                    class="rounded-lg bg-pink-100 hover:bg-pink-200 px-2.5 py-1 text-xs font-bold text-pink-900"
+                >
+                    Đóng
+                </button>
+            </div>
+            <img id="lightbox-img" src="" alt="Ảnh đơn" class="w-full max-h-[65vh] object-contain rounded-2xl bg-pink-50" />
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'ghi_san_luong_saved_rows_v1';
+            const FIELD_IDS = [
+                'field-ma-don',
+                'field-p',
+                'field-sl-may',
+                'field-don-gia',
+                'field-ghi-chu',
+                'field-hang-bu'
+            ];
+
+            const state = {
+                activePage: 1,
+                draftRows: [],
+                savedRows: [],
+                editingRowId: null,
+                cameraTargetRowId: null,
+                mediaStream: null
+            };
+
+            function showRuntimeError(msg) {
+                try {
+                    const box = document.getElementById('runtime-error-box');
+                    const txt = document.getElementById('runtime-error-text');
+                    if (txt) txt.textContent = String(msg || 'Lỗi không xác định');
+                    if (box) box.classList.remove('hidden');
+                } catch (_) {}
+            }
+
+            window.hideRuntimeError = function () {
+                try {
+                    document.getElementById('runtime-error-box')?.classList.add('hidden');
+                } catch (_) {}
+            };
+
+            window.addEventListener('error', function (e) {
+                showRuntimeError(e?.message || e?.error?.message || 'Lỗi script');
+            });
+
+            window.addEventListener('unhandledrejection', function (e) {
+                showRuntimeError(e?.reason?.message || String(e?.reason || 'Lỗi bất đồng bộ'));
+            });
+
+            let toastTimer = null;
+            function showToast(message) {
+                try {
+                    const box = document.getElementById('toast-box');
+                    const msgEl = document.getElementById('toast-message');
+                    if (!box || !msgEl) return;
+                    msgEl.textContent = String(message || 'Đã cập nhật');
+                    box.classList.remove('hidden');
+                    if (toastTimer) clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => {
+                        box.classList.add('hidden');
+                    }, 2400);
+                } catch (_) {}
+            }
+
+            window.hideToast = function () {
+                document.getElementById('toast-box')?.classList.add('hidden');
+            };
+
+            function toNonNegativeInt(val) {
+                const n = Number(String(val ?? '').replace(/[^\d.-]/g, ''));
+                if (!Number.isFinite(n) || n < 0) return 0;
+                return Math.floor(n);
+            }
+
+            function formatMoney(num) {
+                const n = toNonNegativeInt(num);
+                return n.toLocaleString('vi-VN') + 'đ';
+            }
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function loadSavedRows() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return [];
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function persistSavedRows() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedRows));
+                } catch (_) {
+                    showToast('Không thể lưu vào bộ nhớ trình duyệt');
+                }
+            }
+
+            function buildCardThumbnailDataUrl(maDon, p, slMay, hangBu) {
+                try {
+                    const c = document.createElement('canvas');
+                    c.width = 240;
+                    c.height = 180;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#fdf2f8';
+                    ctx.fillRect(0, 0, 240, 180);
+                    ctx.strokeStyle = '#f472b6';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(8, 8, 224, 164);
+                    ctx.fillStyle = '#831843';
+                    ctx.font = 'bold 20px Inter, sans-serif';
+                    ctx.fillText(String(maDon || 'ĐƠN').slice(0, 12), 20, 48);
+                    ctx.fillStyle = '#be185d';
+                    ctx.font = 'bold 15px Inter, sans-serif';
+                    ctx.fillText('P: ' + String(p || '-').slice(0, 12), 20, 78);
+                    ctx.fillStyle = '#4c0519';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.fillText('SL May: ' + toNonNegativeInt(slMay), 20, 114);
+                    ctx.fillText('Mã màu: ' + String(hangBu || '-').slice(0, 12), 20, 140);
+                    return c.toDataURL('image/png');
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            window.switchPage = function (pageNum) {
+                try {
+                    const target = pageNum === 2 ? 2 : 1;
+                    state.activePage = target;
+
+                    const p1 = document.getElementById('page-1');
+                    const p2 = document.getElementById('page-2');
+                    const t1 = document.getElementById('tab-page-1');
+                    const t2 = document.getElementById('tab-page-2');
+
+                    if (target === 1) {
+                        p1?.classList.remove('hidden');
+                        p2?.classList.add('hidden');
+                        t1?.classList.add('bg-pink-600', 'text-white', 'font-extrabold', 'shadow-xs');
+                        t1?.classList.remove('text-pink-800', 'hover:bg-white/70', 'font-bold');
+                        t2?.classList.remove('bg-pink-600', 'text-white', 'font-extrabold', 'shadow-xs');
+                        t2?.classList.add('text-pink-800', 'hover:bg-white/70', 'font-bold');
+                        renderDraftPage();
+                    } else {
+                        p1?.classList.add('hidden');
+                        p2?.classList.remove('hidden');
+                        t2?.classList.add('bg-pink-600', 'text-white', 'font-extrabold', 'shadow-xs');
+                        t2?.classList.remove('text-pink-800', 'hover:bg-white/70', 'font-bold');
+                        t1?.classList.remove('bg-pink-600', 'text-white', 'font-extrabold', 'shadow-xs');
+                        t1?.classList.add('text-pink-800', 'hover:bg-white/70', 'font-bold');
+                        renderSavedPage();
+                    }
+                } catch (err) {
+                    showRuntimeError(err?.message || err);
+                }
+            };
+
+            function focusFieldByIndex(targetIdx) {
+                try {
+                    const clamped = Math.max(0, Math.min(FIELD_IDS.length - 1, targetIdx));
+                    const el = document.getElementById(FIELD_IDS[clamped]);
+                    if (!el) return;
+                    const applyFocus = () => {
+                        try {
+                            el.focus({ preventScroll: false });
+                            if (el.type === 'text' && typeof el.setSelectionRange === 'function') {
+                                const len = (el.value || '').length;
+                                el.setSelectionRange(len, len);
+                            }
+                        } catch (_) {}
+                    };
+                    applyFocus();
+                    requestAnimationFrame(() => setTimeout(applyFocus, 15));
+                } catch (_) {}
+            }
+
+            let lastAdvanceAt = 0;
+            function triggerNextField(index, isLastField) {
+                const now = Date.now();
+                if (now - lastAdvanceAt < 80) return;
+                lastAdvanceAt = now;
+
+                if (!isLastField) {
+                    focusFieldByIndex(index + 1);
+                } else {
+                    advanceFromLastField();
+                }
+            }
+
+            function handleDirectionalNav(event, index, isLastField) {
+                if (!event) return false;
+                const key = event.key || '';
+                const code = event.code || '';
+                const keyCode = event.keyCode || event.which || 0;
+
+                const isDown = key === 'ArrowDown' || code === 'ArrowDown' || keyCode === 40;
+                const isUp = key === 'ArrowUp' || code === 'ArrowUp' || keyCode === 38;
+                const isEnter =
+                    key === 'Enter' ||
+                    code === 'Enter' ||
+                    code === 'NumpadEnter' ||
+                    key === 'Go' ||
+                    key === 'Next' ||
+                    key === 'Done' ||
+                    keyCode === 13;
+
+                if (isDown) {
+                    event.preventDefault();
+                    triggerNextField(index, isLastField);
+                    return true;
+                }
+
+                if (isUp) {
+                    event.preventDefault();
+                    focusFieldByIndex(index - 1);
+                    return true;
+                }
+
+                if (isEnter) {
+                    event.preventDefault();
+                    triggerNextField(index, isLastField);
+                    return true;
+                }
+
+                return false;
+            }
+
+            window.handleFieldKeydown = function (event, index) {
+                handleDirectionalNav(event, index, false);
+            };
+
+            window.handleFieldBeforeInput = function (event, index) {
+                if (!event) return;
+                const t = event.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    triggerNextField(index, false);
+                }
+            };
+
+            window.handleFieldInput = function (event, index) {
+                const el = event?.target;
+                if (!el || typeof el.value !== 'string') return;
+                if (/[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    triggerNextField(index, false);
+                }
+            };
+
+            function advanceFromLastField() {
+                if (state.editingRowId) {
+                    const updated = window.saveEditedRow();
+                    if (updated) {
+                        window.openCameraForRow(updated.id);
+                    }
+                } else {
+                    addDraftRowFromForm(true);
+                }
+            }
+
+            window.handleLastFieldKeydown = function (event) {
+                handleDirectionalNav(event, FIELD_IDS.length - 1, true);
+            };
+
+            window.handleLastFieldBeforeInput = function (event) {
+                if (!event) return;
+                const t = event.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    triggerNextField(FIELD_IDS.length - 1, true);
+                }
+            };
+
+            window.handleLastFieldInput = function (event) {
+                const el = event?.target;
+                if (!el || typeof el.value !== 'string') return;
+                if (/[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    triggerNextField(FIELD_IDS.length - 1, true);
+                }
+            };
+
+            function readFormValues() {
+                const slGhi = toNonNegativeInt(document.getElementById('field-sl-may')?.value);
+                const slMayInput = toNonNegativeInt(document.getElementById('field-ghi-chu')?.value);
+                const rawDonGia = (document.getElementById('field-don-gia')?.value ?? '').trim();
+                const donGia = rawDonGia === '' ? 200 : toNonNegativeInt(rawDonGia);
+                const soLuongMay = slMayInput > 0 ? slMayInput : slGhi;
+
+                return {
+                    maDon: (document.getElementById('field-ma-don')?.value || '').trim() || 'ĐƠN MỚI',
+                    p: (document.getElementById('field-p')?.value || '').trim() || '-',
+                    slGhi: slGhi,
+                    soLuongMay: soLuongMay,
+                    donGia: donGia,
+                    ghiChu: String(slMayInput),
+                    hangBu: (document.getElementById('field-hang-bu')?.value || '').trim()
+                };
+            }
+
+            function fillFormValues(row) {
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = v ?? '';
+                };
+                setVal('field-ma-don', row.maDon || '');
+                setVal('field-p', row.p || '');
+                setVal('field-sl-may', row.slGhi ?? row.soLuongMay ?? '');
+                setVal('field-don-gia', row.donGia ?? 200);
+                setVal('field-ghi-chu', row.soLuongMay ?? row.ghiChu ?? '');
+                setVal('field-hang-bu', row.hangBu ?? '');
+            }
+
+            window.clearQuickForm = function () {
+                FIELD_IDS.forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.value = id === 'field-don-gia' ? '200' : '';
+                });
+                document.getElementById('field-ma-don')?.focus();
+            };
+
+            function createRowObject(vals, photoDataUrl) {
+                return {
+                    id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    maDon: vals.maDon,
+                    p: vals.p,
+                    slGhi: vals.slGhi,
+                    soLuongMay: vals.soLuongMay,
+                    donGia: vals.donGia,
+                    ghiChu: vals.ghiChu,
+                    hangBu: vals.hangBu,
+                    photoDataUrl: photoDataUrl || '',
+                    updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                };
+            }
+
+            function addDraftRowFromForm(openCamAfter) {
+                const vals = readFormValues();
+                const rawDonGia = (document.getElementById('field-don-gia')?.value ?? '').trim();
+                const hasAnyInput =
+                    (document.getElementById('field-ma-don')?.value || '').trim() !== '' ||
+                    (document.getElementById('field-p')?.value || '').trim() !== '' ||
+                    vals.slGhi > 0 ||
+                    vals.soLuongMay > 0 ||
+                    (rawDonGia !== '' && rawDonGia !== '200') ||
+                    vals.hangBu !== '';
+
+                if (!hasAnyInput) {
+                    showToast('Hãy nhập ít nhất 1 thông tin đơn');
+                    document.getElementById('field-ma-don')?.focus();
+                    return null;
+                }
+
+                const newRow = createRowObject(vals, '');
+                state.draftRows.unshift(newRow);
+                renderDraftPage();
+                window.clearQuickForm();
+                showToast('Đã lưu dòng sản lượng');
+
+                if (openCamAfter) {
+                    window.openCameraForRow(newRow.id);
+                }
+                return newRow;
+            }
+
+            window.handleFormSubmit = function (event) {
+                if (event) event.preventDefault();
+                if (state.editingRowId) {
+                    window.saveEditedRow();
+                } else {
+                    addDraftRowFromForm(false);
+                }
+            };
+
+            window.saveRowAndOpenCamera = function () {
+                if (state.editingRowId) {
+                    const updated = window.saveEditedRow();
+                    if (updated) window.openCameraForRow(updated.id);
+                    return;
+                }
+                addDraftRowFromForm(true);
+            };
+
+            window.startEditDraftRow = function (rowId) {
+                const target = state.draftRows.find((r) => r.id === rowId);
+                if (!target) return;
+
+                state.editingRowId = rowId;
+                fillFormValues(target);
+
+                const heading = document.getElementById('form-heading');
+                if (heading) heading.textContent = 'Đang sửa đơn: ' + target.maDon;
+
+                document.getElementById('create-mode-buttons')?.classList.add('hidden');
+                document.getElementById('edit-mode-buttons')?.classList.remove('hidden');
+                document.getElementById('field-ma-don')?.focus();
+                showToast('Đã nạp đơn để sửa');
+            };
+
+            window.saveEditedRow = function () {
+                if (!state.editingRowId) return null;
+                const idx = state.draftRows.findIndex((r) => r.id === state.editingRowId);
+                if (idx === -1) {
+                    window.cancelEditRow();
+                    return null;
+                }
+
+                const vals = readFormValues();
+                const current = state.draftRows[idx];
+                const updatedRow = Object.assign({}, current, {
+                    maDon: vals.maDon,
+                    p: vals.p,
+                    slGhi: vals.slGhi,
+                    soLuongMay: vals.soLuongMay,
+                    donGia: vals.donGia,
+                    ghiChu: vals.ghiChu,
+                    hangBu: vals.hangBu,
+                    updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                });
+
+                state.draftRows[idx] = updatedRow;
+                window.cancelEditRow();
+                renderDraftPage();
+                showToast('Đã cập nhật đơn');
+                return updatedRow;
+            };
+
+            window.cancelEditRow = function () {
+                state.editingRowId = null;
+                const heading = document.getElementById('form-heading');
+                if (heading) heading.textContent = 'Nhập thông tin đơn mới';
+                document.getElementById('create-mode-buttons')?.classList.remove('hidden');
+                document.getElementById('edit-mode-buttons')?.classList.add('hidden');
+                window.clearQuickForm();
+            };
+
+            window.deleteDraftRow = function (rowId) {
+                if (state.editingRowId === rowId) {
+                    window.cancelEditRow();
+                }
+                state.draftRows = state.draftRows.filter((r) => r.id !== rowId);
+                renderDraftPage();
+                showToast('Đã xóa dòng');
+            };
+
+            window.clearAllDrafts = function () {
+                if (!state.draftRows.length) return;
+                state.draftRows = [];
+                window.cancelEditRow();
+                renderDraftPage();
+                showToast('Đã xóa toàn bộ dòng đang ghi');
+            };
+
+            window.moveAllDraftsToSaved = function () {
+                if (!state.draftRows.length) {
+                    window.switchPage(2);
+                    showToast('Đang mở Trang 2');
+                    return;
+                }
+
+                const cloned = state.draftRows.map((r) =>
+                    Object.assign({}, r, {
+                        savedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                    })
+                );
+                state.savedRows = cloned.concat(state.savedRows);
+                state.draftRows = [];
+                window.cancelEditRow();
+                persistSavedRows();
+                renderDraftPage();
+                renderSavedPage();
+                window.switchPage(2);
+                showToast('Đã chuyển ' + cloned.length + ' đơn sang Trang 2');
+            };
+
+            window.deleteSavedRow = function (rowId) {
+                state.savedRows = state.savedRows.filter((r) => r.id !== rowId);
+                persistSavedRows();
+                renderSavedPage();
+                showToast('Đã xóa đơn khỏi mục đã lưu');
+            };
+
+            window.clearAllSavedRows = function () {
+                if (!state.savedRows.length) return;
+                state.savedRows = [];
+                persistSavedRows();
+                renderSavedPage();
+                showToast('Đã xóa toàn bộ dữ liệu đã lưu');
+            };
+
+            function renderDraftPage() {
+                const listEl = document.getElementById('draft-rows-list');
+                const countEl = document.getElementById('stat-draft-count');
+                const mayEl = document.getElementById('stat-draft-may');
+                const buEl = document.getElementById('stat-draft-bu');
+                const badgeEl = document.getElementById('badge-saved-count');
+
+                let totalMay = 0;
+                let totalBu = 0;
+
+                state.draftRows.forEach((r) => {
+                    totalMay += toNonNegativeInt(r.soLuongMay);
+                    if (String(r.hangBu ?? '').trim() !== '') {
+                        totalBu += 1;
+                    }
+                });
+
+                if (countEl) countEl.textContent = String(state.draftRows.length);
+                if (mayEl) mayEl.textContent = String(totalMay);
+                if (buEl) buEl.textContent = String(totalBu);
+                if (badgeEl) badgeEl.textContent = String(state.savedRows.length);
+
+                if (!listEl) return;
+                if (!state.draftRows.length) {
+                    listEl.innerHTML =
+                        '<div class="rounded-2xl border border-dashed border-pink-200 bg-white/80 p-5 text-center">' +
+                        '<p class="text-xs font-extrabold text-pink-900">Chưa có đơn nào ở Trang 1</p>' +
+                        '<p class="text-[11px] text-pink-600 mt-1">Nhập các ô phía trên và nhấn <strong>Lưu dòng</strong> hoặc <strong>Lưu & Chụp ảnh</strong>.</p>' +
+                        '</div>';
+                    return;
+                }
+
+                listEl.innerHTML = state.draftRows
+                    .map((row, idx) => {
+                        const rowNo = idx + 1;
+                        const safeId = escapeHtml(row.id);
+                        const slDon = toNonNegativeInt(row.slGhi);
+                        const slMay = toNonNegativeInt(row.soLuongMay);
+                        const dg = toNonNegativeInt(row.donGia || 200);
+                        const amount = slMay * dg;
+                        const isCompleted = slDon > 0 && slMay >= slDon;
+                        const camLabel = row.photoDataUrl ? 'Chụp lại' : 'Chụp ảnh';
+                        const imgSrc =
+                            row.photoDataUrl ||
+                            buildCardThumbnailDataUrl(row.maDon, row.p, slMay, row.hangBu);
+
+                        const cardClass = isCompleted
+                            ? 'rounded-2xl bg-red-600 border-2 border-red-700 p-3 shadow-sm text-white space-y-2.5'
+                            : 'rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs text-pink-950 space-y-2.5';
+
+                        const subBoxClass = isCompleted
+                            ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
+                            : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
+
+                        const cellClass = isCompleted
+                            ? 'rounded-lg bg-red-800/80 py-1.5 px-1.5 border border-red-400/50 flex flex-col justify-between text-center'
+                            : 'rounded-lg bg-white py-1.5 px-1.5 border border-pink-100 flex flex-col justify-between text-center';
+
+                        const labelClass = isCompleted
+                            ? 'block text-[10px] text-red-100 font-bold leading-tight'
+                            : 'block text-[10px] text-pink-600 font-bold leading-tight';
+
+                        const valClass = isCompleted
+                            ? 'text-xs font-extrabold text-white tabular-nums mt-0.5'
+                            : 'text-xs font-extrabold text-pink-950 tabular-nums mt-0.5';
+
+                        const actionBtnClass = isCompleted
+                            ? 'h-7 inline-flex items-center rounded-lg bg-red-800 hover:bg-red-900 border border-red-300/50 px-2 text-[10px] font-extrabold text-white transition'
+                            : 'h-7 inline-flex items-center rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-900 px-2 text-[10px] font-extrabold transition';
+
+                        const deleteBtnClass = isCompleted
+                            ? 'h-7 inline-flex items-center rounded-lg bg-red-900 hover:bg-red-950 border border-red-300/50 px-2 text-[10px] font-bold text-white transition'
+                            : 'h-7 inline-flex items-center rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 px-2 text-[10px] font-bold transition';
+
+                        return (
+                            '<article class="' + cardClass + '">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="flex items-center gap-2 min-w-0">' +
+                            '<button type="button" onclick="openLightboxById(\'' + safeId + '\', \'draft\')" class="w-12 h-12 rounded-xl overflow-hidden border ' +
+                            (isCompleted ? 'border-red-300 bg-red-800' : 'border-pink-200 bg-pink-50') +
+                            ' shrink-0 focus:outline-none">' +
+                            '<img src="' + escapeHtml(imgSrc) + '" alt="Ảnh đơn ' + escapeHtml(row.maDon) + '" class="w-full h-full object-cover" />' +
+                            '</button>' +
+                            '<div class="min-w-0">' +
+                            '<div class="flex items-center gap-1.5 flex-wrap">' +
+                            '<span class="text-[11px] font-extrabold ' + (isCompleted ? 'text-red-100' : 'text-pink-500') + '">#' + rowNo + '</span>' +
+                            '<span class="h-6 inline-flex items-center rounded-lg ' +
+                            (isCompleted ? 'bg-red-800 text-white border border-red-300/40' : 'bg-pink-100 text-pink-950') +
+                            ' px-2 text-xs font-extrabold truncate">Mã: ' + escapeHtml(row.maDon) + '</span>' +
+                            '<span class="h-6 inline-flex items-center rounded-lg ' +
+                            (isCompleted ? 'bg-red-900 text-red-50 border border-red-300/40' : 'bg-fuchsia-100 text-fuchsia-950') +
+                            ' px-2 text-xs font-extrabold shrink-0">P: ' + escapeHtml(row.p) + '</span>' +
+                            '</div>' +
+                            '<div class="flex items-center gap-1 mt-1 flex-wrap">' +
+                            '<button type="button" onclick="openCameraForRow(\'' + safeId + '\')" class="' + actionBtnClass + '">' + camLabel + '</button>' +
+                            '<button type="button" onclick="startEditDraftRow(\'' + safeId + '\')" class="' + actionBtnClass + '">Sửa đơn</button>' +
+                            '<button type="button" onclick="deleteDraftRow(\'' + safeId + '\')" class="' + deleteBtnClass + '">Xóa</button>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '<div class="' + subBoxClass + '">' +
+                            '<div class="grid grid-cols-4 gap-1.5 items-stretch">' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL Đơn</span><strong class="' + valClass + '">' + slDon + '</strong></div>' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL May</span><strong class="' + valClass + '">' + slMay + '</strong></div>' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
+                            '</div>' +
+                            '</div>' +
+                            '</article>'
+                        );
+                    })
+                    .join('');
+            }
+
+            function renderSavedPage() {
+                const badgeEl = document.getElementById('badge-saved-count');
+                const countEl = document.getElementById('stat-saved-count');
+                const mayEl = document.getElementById('stat-saved-may');
+                const amtEl = document.getElementById('stat-saved-amount');
+                const listEl = document.getElementById('saved-rows-list');
+
+                let totalMay = 0;
+                let totalAmount = 0;
+
+                state.savedRows.forEach((r) => {
+                    const sl = toNonNegativeInt(r.soLuongMay);
+                    const dg = toNonNegativeInt(r.donGia || 200);
+                    totalMay += sl;
+                    totalAmount += sl * dg;
+                });
+
+                if (countEl) countEl.textContent = String(state.savedRows.length);
+                if (mayEl) mayEl.textContent = String(totalMay);
+                if (amtEl) amtEl.textContent = formatMoney(totalAmount);
+
+                if (!listEl) return;
+                if (!state.savedRows.length) {
+                    listEl.innerHTML =
+                        '<div class="rounded-2xl border border-dashed border-pink-200 bg-white p-6 text-center">' +
+                        '<p class="text-xs font-extrabold text-pink-900">Chưa có dữ liệu sản lượng đã lưu</p>' +
+                        '<p class="text-[11px] text-pink-600 mt-1">Tại Trang 1, bấm <strong>Chuyển sang Trang 2</strong> để lưu toàn bộ đơn.</p>' +
+                        '</div>';
+                    return;
+                }
+
+                listEl.innerHTML = state.savedRows
+                    .map((row, idx) => {
+                        const rowNo = idx + 1;
+                        const safeId = escapeHtml(row.id);
+                        const slDon = toNonNegativeInt(row.slGhi);
+                        const slMay = toNonNegativeInt(row.soLuongMay);
+                        const dg = toNonNegativeInt(row.donGia || 200);
+                        const amount = slMay * dg;
+                        const isCompleted = slDon > 0 && slMay >= slDon;
+                        const imgSrc =
+                            row.photoDataUrl ||
+                            buildCardThumbnailDataUrl(row.maDon, row.p, slMay, row.hangBu);
+
+                        const cardClass = isCompleted
+                            ? 'rounded-2xl bg-red-600 border-2 border-red-700 p-3 shadow-sm text-white space-y-2.5'
+                            : 'rounded-2xl bg-white border border-pink-200/80 p-3 shadow-xs text-pink-950 space-y-2.5';
+
+                        const subBoxClass = isCompleted
+                            ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
+                            : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
+
+                        const cellClass = isCompleted
+                            ? 'rounded-lg bg-red-800/80 py-1.5 px-1.5 border border-red-400/50 flex flex-col justify-between text-center'
+                            : 'rounded-lg bg-white py-1.5 px-1.5 border border-pink-100 flex flex-col justify-between text-center';
+
+                        const labelClass = isCompleted
+                            ? 'block text-[10px] text-red-100 font-bold leading-tight'
+                            : 'block text-[10px] text-pink-600 font-bold leading-tight';
+
+                        const valClass = isCompleted
+                            ? 'text-xs font-extrabold text-white tabular-nums mt-0.5'
+                            : 'text-xs font-extrabold text-pink-950 tabular-nums mt-0.5';
+
+                        const deleteBtnClass = isCompleted
+                            ? 'h-7 inline-flex items-center rounded-lg bg-red-800 hover:bg-red-900 border border-red-300/50 px-2 text-[11px] font-bold text-white shrink-0'
+                            : 'h-7 inline-flex items-center rounded-lg bg-rose-50 hover:bg-rose-100 px-2 text-[11px] font-bold text-rose-700 shrink-0';
+
+                        return (
+                            '<article class="' + cardClass + '">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="flex items-center gap-2 min-w-0">' +
+                            '<button type="button" onclick="openLightboxById(\'' + safeId + '\', \'saved\')" class="w-12 h-12 rounded-xl overflow-hidden border ' +
+                            (isCompleted ? 'border-red-300 bg-red-800' : 'border-pink-200 bg-pink-50') +
+                            ' shrink-0 focus:outline-none">' +
+                            '<img src="' + escapeHtml(imgSrc) + '" alt="Ảnh đơn ' + escapeHtml(row.maDon) + '" class="w-full h-full object-cover" />' +
+                            '</button>' +
+                            '<div class="min-w-0">' +
+                            '<div class="flex items-center gap-1.5 flex-wrap">' +
+                            '<span class="text-[11px] font-extrabold ' + (isCompleted ? 'text-red-100' : 'text-pink-500') + '">#' + rowNo + '</span>' +
+                            '<span class="h-6 inline-flex items-center rounded-lg ' +
+                            (isCompleted ? 'bg-red-800 text-white border border-red-300/40' : 'bg-pink-100 text-pink-950') +
+                            ' px-2 text-xs font-extrabold truncate">Mã: ' + escapeHtml(row.maDon) + '</span>' +
+                            '<span class="h-6 inline-flex items-center rounded-lg ' +
+                            (isCompleted ? 'bg-red-900 text-red-50 border border-red-300/40' : 'bg-fuchsia-100 text-fuchsia-950') +
+                            ' px-2 text-xs font-extrabold shrink-0">P: ' + escapeHtml(row.p) + '</span>' +
+                            '</div>' +
+                            (isCompleted
+                                ? '<p class="text-[10px] font-extrabold text-red-100 mt-1">ĐÃ ĐỦ SỐ LƯỢNG MAY</p>'
+                                : '') +
+                            '</div>' +
+                            '</div>' +
+                            '<button type="button" onclick="deleteSavedRow(\'' + safeId + '\')" class="' + deleteBtnClass + '">Xóa</button>' +
+                            '</div>' +
+                            '<div class="' + subBoxClass + '">' +
+                            '<div class="grid grid-cols-4 gap-1.5 items-stretch">' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL Đơn</span><strong class="' + valClass + '">' + slDon + '</strong></div>' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">SL May</span><strong class="' + valClass + '">' + slMay + '</strong></div>' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
+                            '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
+                            '</div>' +
+                            '</div>' +
+                            '</article>'
+                        );
+                    })
+                    .join('');
+            }
+
+            function attachPhotoToRow(rowId, dataUrl) {
+                if (!rowId || !dataUrl) return;
+                const idx = state.draftRows.findIndex((r) => r.id === rowId);
+                if (idx !== -1) {
+                    state.draftRows[idx].photoDataUrl = dataUrl;
+                    renderDraftPage();
+                    showToast('Đã gắn ảnh cho đơn');
+                }
+            }
+
+            window.openCameraForRow = async function (rowId) {
+                state.cameraTargetRowId = rowId;
+                const modal = document.getElementById('camera-modal');
+                const video = document.getElementById('camera-video');
+                const statusEl = document.getElementById('camera-status');
+                modal?.classList.remove('hidden');
+
+                if (statusEl) {
+                    statusEl.textContent = 'Đang mở camera...';
+                    statusEl.classList.remove('hidden');
+                }
+
+                try {
+                    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                        const stream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: { ideal: 'environment' } },
+                            audio: false
+                        });
+                        state.mediaStream = stream;
+                        if (video) {
+                            video.srcObject = stream;
+                            await video.play().catch(() => {});
+                        }
+                        statusEl?.classList.add('hidden');
+                    } else if (statusEl) {
+                        statusEl.textContent = 'Thiết bị không hỗ trợ camera trực tiếp, hãy bấm "Chọn từ máy".';
+                    }
+                } catch (_) {
+                    if (statusEl) {
+                        statusEl.textContent = 'Không mở được camera trực tiếp, bạn có thể bấm "Chọn từ máy".';
+                    }
+                }
+            };
+
+            window.capturePhotoFromVideo = function () {
+                const video = document.getElementById('camera-video');
+                const canvas = document.getElementById('capture-canvas');
+                if (!video || !canvas || !video.videoWidth) {
+                    showToast('Chưa có khung hình camera, hãy thử "Chọn từ máy"');
+                    return;
+                }
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                attachPhotoToRow(state.cameraTargetRowId, dataUrl);
+                window.closeCameraModal();
+            };
+
+            window.handlePhotoFileSelect = function (event) {
+                const file = event?.target?.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const result = e?.target?.result;
+                    if (typeof result === 'string') {
+                        attachPhotoToRow(state.cameraTargetRowId, result);
+                        window.closeCameraModal();
+                    }
+                };
+                reader.readAsDataURL(file);
+                event.target.value = '';
+            };
+
+            window.closeCameraModal = function () {
+                const modal = document.getElementById('camera-modal');
+                const video = document.getElementById('camera-video');
+                modal?.classList.add('hidden');
+                if (state.mediaStream) {
+                    state.mediaStream.getTracks().forEach((t) => t.stop());
+                    state.mediaStream = null;
+                }
+                if (video) {
+                    video.srcObject = null;
+                }
+                state.cameraTargetRowId = null;
+            };
+
+            function isCameraModalOpen() {
+                const modal = document.getElementById('camera-modal');
+                return Boolean(modal && !modal.classList.contains('hidden'));
+            }
+
+            let lastCameraCaptureAt = 0;
+            function triggerCameraCaptureByKey() {
+                if (!isCameraModalOpen()) return false;
+                const now = Date.now();
+                if (now - lastCameraCaptureAt < 180) return true;
+                lastCameraCaptureAt = now;
+                window.capturePhotoFromVideo();
+                return true;
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (!isCameraModalOpen()) return;
+                const key = event.key || '';
+                const code = event.code || '';
+                const keyCode = event.keyCode || event.which || 0;
+
+                const isDownOrEnter =
+                    key === 'Enter' ||
+                    code === 'Enter' ||
+                    code === 'NumpadEnter' ||
+                    key === 'ArrowDown' ||
+                    code === 'ArrowDown' ||
+                    key === 'Go' ||
+                    key === 'Next' ||
+                    key === 'Done' ||
+                    keyCode === 13 ||
+                    keyCode === 40;
+
+                if (isDownOrEnter) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    triggerCameraCaptureByKey();
+                }
+            }, true);
+
+            window.openLightboxById = function (rowId, sourceType) {
+                const pool = sourceType === 'saved' ? state.savedRows : state.draftRows;
+                const row = pool.find((r) => r.id === rowId);
+                if (!row) return;
+                const modal = document.getElementById('lightbox-modal');
+                const img = document.getElementById('lightbox-img');
+                const cap = document.getElementById('lightbox-caption');
+                const src = row.photoDataUrl || buildCardThumbnailDataUrl(row.maDon, row.p, row.soLuongMay, row.hangBu);
+                if (img) img.src = src;
+                if (cap) cap.textContent = 'Đơn: ' + (row.maDon || '-') + ' (P: ' + (row.p || '-') + ')';
+                modal?.classList.remove('hidden');
+            };
+
+            window.closeLightbox = function () {
+                document.getElementById('lightbox-modal')?.classList.add('hidden');
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const dgEl = document.getElementById('field-don-gia');
+                if (dgEl && !dgEl.value) dgEl.value = '200';
+                state.savedRows = loadSavedRows();
+                renderDraftPage();
+                renderSavedPage();
+            });
+        })();
+    </script>
+</body>
+</html>
