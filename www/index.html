@@ -660,19 +660,84 @@
 
             <!-- Chọn nhanh hoặc tạo mới mục # trong đơn -->
             <div>
-                <label class="block text-[11px] font-extrabold text-pink-900 mb-1">Các đợt # của đơn này (bấm để chuyển)</label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <label class="block text-[11px] font-extrabold text-pink-900">Các đợt # của đơn này (bấm để chuyển)</label>
+                    <span id="counter-allocation-summary" class="text-[10px] font-bold text-pink-700 tabular-nums"></span>
+                </div>
                 <div id="counter-batch-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+
+                <!-- Khung nhập số lượng chia cho # mới (khi bấm + Thêm #) -->
+                <div id="new-batch-target-box" class="hidden mt-2 rounded-2xl border border-pink-300 bg-pink-50/90 p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="new-batch-target-label" class="text-xs font-extrabold text-pink-950">Chia số lượng cho #mới</span>
+                        <span id="new-batch-remaining-hint" class="text-[10px] font-bold text-pink-700 tabular-nums">Còn lại: 0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input
+                            id="new-batch-target-input"
+                            type="number"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            min="0"
+                            step="1"
+                            placeholder="Nhập SL chia cho # này..."
+                            onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmCreateNewBatchWithTarget(); }"
+                            class="flex-1 h-10 rounded-xl border-2 border-pink-300 bg-white px-2.5 text-xs font-extrabold text-pink-950 placeholder:text-pink-300 focus:border-pink-600 focus:outline-none tabular-nums"
+                        />
+                        <button
+                            type="button"
+                            onclick="confirmCreateNewBatchWithTarget()"
+                            class="h-10 rounded-xl bg-pink-600 hover:bg-pink-700 text-white px-3 text-xs font-extrabold transition active:scale-95 shrink-0"
+                        >
+                            Tạo #
+                        </button>
+                        <button
+                            type="button"
+                            onclick="cancelCreateNewBatch()"
+                            class="h-10 rounded-xl border border-pink-200 bg-white hover:bg-pink-100 text-pink-800 px-2.5 text-xs font-bold transition shrink-0"
+                        >
+                            Hủy
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Thẻ số đếm hiện tại của mục # -->
-            <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3 flex items-center justify-between gap-2">
-                <div>
-                    <p class="text-[10px] font-bold uppercase text-pink-600">Đã đếm mục <span id="counter-current-tag-label">#1</span></p>
-                    <p id="counter-current-batch-qty" class="text-2xl font-extrabold text-pink-950 tabular-nums mt-0.5">0</p>
+            <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-pink-600">Đã đếm mục <span id="counter-current-tag-label">#1</span></p>
+                        <p id="counter-current-batch-qty" class="text-2xl font-extrabold text-pink-950 tabular-nums mt-0.5">0 / 0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold uppercase text-pink-600">Tổng SL may / SL đơn</p>
+                        <p id="counter-total-order-qty" class="text-sm font-extrabold text-pink-900 tabular-nums mt-1">0 / 0</p>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <p class="text-[10px] font-bold uppercase text-pink-600">Tổng SL may / SL đơn</p>
-                    <p id="counter-total-order-qty" class="text-sm font-extrabold text-pink-900 tabular-nums mt-1">0 / 0</p>
+
+                <!-- Chỉnh số lượng chia cho mục # đang chọn -->
+                <div class="pt-1.5 border-t border-pink-200/80 flex items-center justify-between gap-2">
+                    <label for="counter-edit-target-input" class="text-[11px] font-bold text-pink-900 shrink-0">SL chia của <span id="counter-edit-target-tag">#1</span>:</label>
+                    <div class="flex items-center gap-1.5">
+                        <input
+                            id="counter-edit-target-input"
+                            type="number"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            min="0"
+                            step="1"
+                            placeholder="0"
+                            onkeydown="if (event.key === 'Enter') { event.preventDefault(); updateActiveBatchTarget(); }"
+                            class="w-24 h-8 rounded-lg border border-pink-300 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums text-right"
+                        />
+                        <button
+                            type="button"
+                            onclick="updateActiveBatchTarget()"
+                            class="h-8 rounded-lg bg-pink-200 hover:bg-pink-300 text-pink-950 px-2.5 text-[11px] font-extrabold transition"
+                        >
+                            Lưu chia
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1175,6 +1240,9 @@
                 return hist;
             }
 
+            // =========================================================
+            // QUẢN LÝ ĐỢT #, SỐ LƯỢNG CHIA & TRẠNG THÁI TRẮNG / ĐỎ
+            // =========================================================
             function normalizeBatchTag(rawTag) {
                 const s = String(rawTag ?? '').trim();
                 if (!s) return '';
@@ -1184,14 +1252,16 @@
             }
 
             function getNextBatchTagForRow(row) {
+                const batches = Array.isArray(row?.batches) ? row.batches : [];
                 const hist = Array.isArray(row?.batchHistory) ? row.batchHistory : [];
                 let maxNum = 0;
+                batches.forEach((b) => {
+                    const m = String(b?.tag || '').match(/(\d+)/);
+                    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+                });
                 hist.forEach((b) => {
                     const m = String(b?.tag || '').match(/(\d+)/);
-                    if (m) {
-                        const n = parseInt(m[1], 10);
-                        if (n > maxNum) maxNum = n;
-                    }
+                    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
                 });
                 return '#' + (maxNum + 1);
             }
@@ -1212,6 +1282,104 @@
                 renderSavedPage();
             }
 
+            // Chuẩn hóa dữ liệu các đợt # (mỗi đợt có tag, target là SL chia từ tổng SL đơn, counted là SL đã đếm)
+            function buildNormalizedBatches(row) {
+                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
+                const hist = Array.isArray(row?.batchHistory) ? row.batchHistory : [];
+                const rawBatches = Array.isArray(row?.batches) ? row.batches : [];
+                const map = new Map();
+
+                rawBatches.forEach((b) => {
+                    const tag = normalizeBatchTag(b?.tag) || '#1';
+                    const existing = map.get(tag) || { tag, target: 0, counted: 0 };
+                    existing.target = Math.max(existing.target, toNonNegativeInt(b?.target));
+                    existing.counted = Math.max(existing.counted, toNonNegativeInt(b?.counted));
+                    map.set(tag, existing);
+                });
+
+                const histSumByTag = new Map();
+                hist.forEach((h) => {
+                    const tag = normalizeBatchTag(h?.tag) || '#1';
+                    histSumByTag.set(tag, (histSumByTag.get(tag) || 0) + toNonNegativeInt(h?.qty));
+                    if (!map.has(tag)) {
+                        map.set(tag, { tag, target: 0, counted: 0 });
+                    }
+                });
+
+                histSumByTag.forEach((sumQty, tag) => {
+                    const item = map.get(tag);
+                    if (item) {
+                        item.counted = Math.max(item.counted, sumQty);
+                    }
+                });
+
+                const list = Array.from(map.values()).sort((a, b) => {
+                    const na = parseInt(String(a.tag).replace(/\D/g, ''), 10) || 0;
+                    const nb = parseInt(String(b.tag).replace(/\D/g, ''), 10) || 0;
+                    return na - nb;
+                });
+
+                // Nếu chưa có đợt nào thì khởi tạo #1 mặc định lấy mục tiêu là tổng SL đơn
+                if (!list.length) {
+                    const initMay = toNonNegativeInt(row?.slMay ?? row?.soLuongMay);
+                    list.push({
+                        tag: '#1',
+                        target: slDon,
+                        counted: initMay
+                    });
+                }
+
+                return list;
+            }
+
+            function getRowTotalSewnCount(row) {
+                const batches = buildNormalizedBatches(row);
+                const batchTotal = batches.reduce((acc, b) => acc + toNonNegativeInt(b.counted), 0);
+                const rawMay = toNonNegativeInt(row?.slMay ?? row?.soLuongMay);
+                if (Array.isArray(row?.batches) && row.batches.length > 0) {
+                    return batchTotal;
+                }
+                if (Array.isArray(row?.batchHistory) && row.batchHistory.length > 0) {
+                    return batchTotal;
+                }
+                return Math.max(rawMay, batchTotal);
+            }
+
+            function isBatchCompleted(batch) {
+                const target = toNonNegativeInt(batch?.target);
+                const counted = toNonNegativeInt(batch?.counted);
+                return target > 0 && counted >= target;
+            }
+
+            // Trắng khi chưa đủ (bg-white text-pink-950 border-pink-200), Đỏ khi đã đủ (bg-red-600 text-white border-red-700)
+            function getBatchStatusBadgeClasses(batch, isSelected) {
+                const done = isBatchCompleted(batch);
+                if (done) {
+                    return isSelected
+                        ? 'bg-red-700 text-white border-red-900 ring-2 ring-red-300'
+                        : 'bg-red-600 text-white border-red-700';
+                }
+                return isSelected
+                    ? 'bg-white text-pink-950 border-pink-600 ring-2 ring-pink-300'
+                    : 'bg-white text-pink-950 border-pink-200 hover:bg-pink-50';
+            }
+
+            function syncRowWithBatches(row, nextBatches, nextHistory, nowTime) {
+                const normalized = nextBatches.map((b) => ({
+                    tag: normalizeBatchTag(b.tag) || '#1',
+                    target: toNonNegativeInt(b.target),
+                    counted: toNonNegativeInt(b.counted)
+                }));
+                const totalMay = normalized.reduce((acc, b) => acc + toNonNegativeInt(b.counted), 0);
+                return Object.assign({}, row, {
+                    batches: normalized,
+                    batchHistory: Array.isArray(nextHistory) ? nextHistory : (Array.isArray(row.batchHistory) ? row.batchHistory : []),
+                    slMay: totalMay,
+                    soLuongMay: totalMay,
+                    updatedAt: nowTime || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                });
+            }
+
             function addQtyToRowBatch(source, rowId, batchTag, addQty) {
                 const qty = toNonNegativeInt(addQty);
                 if (qty <= 0) return false;
@@ -1220,46 +1388,39 @@
 
                 const tag = normalizeBatchTag(batchTag) || getNextBatchTagForRow(row);
                 const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const batches = buildNormalizedBatches(row);
+                const bIdx = batches.findIndex((b) => b.tag === tag);
+                if (bIdx === -1) {
+                    batches.push({ tag, target: 0, counted: qty });
+                } else {
+                    batches[bIdx].counted = toNonNegativeInt(batches[bIdx].counted) + qty;
+                }
+
                 const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
                 prevHistory.push({ tag, qty, at: nowTime });
 
-                const prevMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
-                const nextMay = prevMay + qty;
-
-                pool[idx] = Object.assign({}, row, {
-                    slMay: nextMay,
-                    soLuongMay: nextMay,
-                    batchHistory: prevHistory,
-                    updatedAt: nowTime
-                });
-
+                pool[idx] = syncRowWithBatches(row, batches, prevHistory, nowTime);
                 persistPoolBySource(source);
                 return true;
             }
 
-            window.openBatchCounter = function (source, rowId, tagOrEmpty, createNewTag) {
-                const { row } = getRowPoolAndIndex(source, rowId);
-                if (!row) return;
+            window.openBatchCounter = function (source, rowId, tagOrEmpty, showNewBatchBox) {
+                const { pool, idx, row } = getRowPoolAndIndex(source, rowId);
+                if (idx === -1 || !row) return;
 
-                if (!Array.isArray(row.batchHistory)) {
-                    row.batchHistory = [];
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const batches = buildNormalizedBatches(row);
+                const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
+
+                let targetTag = normalizeBatchTag(tagOrEmpty) || batches[batches.length - 1]?.tag || '#1';
+                const hasExisting = batches.some((b) => b.tag === targetTag);
+                if (!hasExisting) {
+                    batches.push({ tag: targetTag, target: 0, counted: 0 });
+                    prevHistory.push({ tag: targetTag, qty: 0, at: nowTime });
                 }
 
-                let targetTag = normalizeBatchTag(tagOrEmpty);
-                if (createNewTag || !targetTag) {
-                    targetTag = getNextBatchTagForRow(row);
-                    const hasTagAlready = row.batchHistory.some((b) => normalizeBatchTag(b.tag) === targetTag);
-                    if (!hasTagAlready) {
-                        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-                        const { pool, idx } = getRowPoolAndIndex(source, rowId);
-                        if (idx !== -1) {
-                            pool[idx] = Object.assign({}, row, {
-                                batchHistory: row.batchHistory.concat([{ tag: targetTag, qty: 0, at: nowTime }])
-                            });
-                            persistPoolBySource(source);
-                        }
-                    }
-                }
+                pool[idx] = syncRowWithBatches(row, batches, prevHistory, nowTime);
+                persistPoolBySource(source);
 
                 state.counterSource = source;
                 state.counterRowId = rowId;
@@ -1267,12 +1428,100 @@
 
                 renderBatchCounterModal();
                 document.getElementById('batch-counter-modal')?.classList.remove('hidden');
-                setTimeout(() => document.getElementById('counter-manual-input')?.focus(), 50);
+
+                const newBox = document.getElementById('new-batch-target-box');
+                if (showNewBatchBox) {
+                    prepareNewBatchTargetBox(pool[idx]);
+                } else {
+                    newBox?.classList.add('hidden');
+                    setTimeout(() => document.getElementById('counter-manual-input')?.focus(), 50);
+                }
             };
 
+            function prepareNewBatchTargetBox(row) {
+                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
+                const batches = buildNormalizedBatches(row);
+                const allocated = batches.reduce((acc, b) => acc + toNonNegativeInt(b.target), 0);
+                const remaining = Math.max(0, slDon - allocated);
+                const nextTag = getNextBatchTagForRow(row);
+
+                const box = document.getElementById('new-batch-target-box');
+                const lbl = document.getElementById('new-batch-target-label');
+                const hint = document.getElementById('new-batch-remaining-hint');
+                const input = document.getElementById('new-batch-target-input');
+
+                if (lbl) lbl.textContent = 'Chia số lượng cho ' + nextTag;
+                if (hint) hint.textContent = 'Tổng đơn: ' + slDon + ' • Đã chia: ' + allocated + ' • Còn lại: ' + remaining;
+                if (input) {
+                    input.value = remaining > 0 ? String(remaining) : '';
+                }
+                box?.classList.remove('hidden');
+                setTimeout(() => input?.focus(), 40);
+            }
+
             window.addNewBatchAndOpenCounter = function (source, rowId) {
-                window.openBatchCounter(source, rowId, '', true);
-                showToast('Đã tạo đợt ' + state.counterActiveTag + ' — nói hoặc ghi số để đếm');
+                const { row } = getRowPoolAndIndex(source, rowId);
+                if (!row) return;
+                const nextTag = getNextBatchTagForRow(row);
+                state.counterSource = source;
+                state.counterRowId = rowId;
+                state.counterActiveTag = nextTag;
+
+                renderBatchCounterModal();
+                document.getElementById('batch-counter-modal')?.classList.remove('hidden');
+                prepareNewBatchTargetBox(row);
+            };
+
+            window.cancelCreateNewBatch = function () {
+                document.getElementById('new-batch-target-box')?.classList.add('hidden');
+                renderBatchCounterModal();
+            };
+
+            window.confirmCreateNewBatchWithTarget = function () {
+                const { pool, idx, row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
+                if (idx === -1 || !row) return;
+
+                const input = document.getElementById('new-batch-target-input');
+                const targetQty = toNonNegativeInt(input?.value);
+                const batches = buildNormalizedBatches(row);
+                const nextTag = getNextBatchTagForRow(row);
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+                batches.push({
+                    tag: nextTag,
+                    target: targetQty,
+                    counted: 0
+                });
+
+                const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
+                prevHistory.push({ tag: nextTag, qty: 0, at: nowTime });
+
+                pool[idx] = syncRowWithBatches(row, batches, prevHistory, nowTime);
+                persistPoolBySource(state.counterSource);
+
+                state.counterActiveTag = nextTag;
+                document.getElementById('new-batch-target-box')?.classList.add('hidden');
+                renderBatchCounterModal();
+                setTimeout(() => document.getElementById('counter-manual-input')?.focus(), 40);
+                showToast('Đã thêm ' + nextTag + ' (chia ' + targetQty + ' cái)');
+            };
+
+            window.updateActiveBatchTarget = function () {
+                const { pool, idx, row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
+                if (idx === -1 || !row) return;
+
+                const input = document.getElementById('counter-edit-target-input');
+                const nextTarget = toNonNegativeInt(input?.value);
+                const batches = buildNormalizedBatches(row);
+                const bIdx = batches.findIndex((b) => b.tag === state.counterActiveTag);
+                if (bIdx === -1) return;
+
+                batches[bIdx].target = nextTarget;
+                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                pool[idx] = syncRowWithBatches(row, batches, row.batchHistory, nowTime);
+                persistPoolBySource(state.counterSource);
+                renderBatchCounterModal();
+                showToast('Đã cập nhật SL chia của ' + state.counterActiveTag + ': ' + nextTarget);
             };
 
             window.selectCounterBatchTab = function (tag) {
@@ -1291,23 +1540,24 @@
                 const { row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
                 if (!row) return;
 
-                const hist = Array.isArray(row.batchHistory) ? row.batchHistory : [];
-                const uniqueTags = [];
-                hist.forEach((b) => {
-                    const t = normalizeBatchTag(b.tag) || '#1';
-                    if (!uniqueTags.includes(t)) uniqueTags.push(t);
-                });
-                if (!uniqueTags.length) uniqueTags.push('#1');
-                if (!uniqueTags.includes(state.counterActiveTag)) {
-                    state.counterActiveTag = uniqueTags[uniqueTags.length - 1];
+                const batches = buildNormalizedBatches(row);
+                if (!batches.some((b) => b.tag === state.counterActiveTag)) {
+                    state.counterActiveTag = batches[batches.length - 1]?.tag || '#1';
                 }
+
+                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+                const allocatedSum = batches.reduce((acc, b) => acc + toNonNegativeInt(b.target), 0);
+                const remainingSum = Math.max(0, slDon - allocatedSum);
 
                 const titleEl = document.getElementById('counter-modal-order-title');
                 const tagBadgeEl = document.getElementById('counter-modal-tag');
                 const subEl = document.getElementById('counter-modal-sub');
+                const allocSummaryEl = document.getElementById('counter-allocation-summary');
                 const tabsEl = document.getElementById('counter-batch-tabs');
                 const curTagLabelEl = document.getElementById('counter-current-tag-label');
                 const curBatchQtyEl = document.getElementById('counter-current-batch-qty');
+                const editTargetTagEl = document.getElementById('counter-edit-target-tag');
+                const editTargetInputEl = document.getElementById('counter-edit-target-input');
                 const totalOrderQtyEl = document.getElementById('counter-total-order-qty');
                 const logsEl = document.getElementById('counter-batch-logs');
 
@@ -1319,26 +1569,27 @@
                         ' • P: ' + (row.p || '-') +
                         (row.maMau ? ' • Màu: ' + row.maMau : '');
                 }
+                if (allocSummaryEl) {
+                    allocSummaryEl.textContent = 'Tổng đơn: ' + slDon + ' | Chia: ' + allocatedSum + ' | Còn: ' + remainingSum;
+                }
 
                 if (tabsEl) {
-                    const tabHtml = uniqueTags
-                        .map((t) => {
-                            const active = t === state.counterActiveTag;
-                            const sumTag = hist
-                                .filter((b) => normalizeBatchTag(b.tag) === t)
-                                .reduce((acc, b) => acc + toNonNegativeInt(b.qty), 0);
+                    const tabHtml = batches
+                        .map((b) => {
+                            const active = b.tag === state.counterActiveTag;
+                            const badgeCls = getBatchStatusBadgeClasses(b, active);
                             return (
                                 '<button type="button" onclick="selectCounterBatchTab(\'' +
-                                escapeHtml(t) +
-                                '\')" class="rounded-xl px-2.5 py-1 text-xs font-extrabold transition ' +
-                                (active
-                                    ? 'bg-pink-600 text-white shadow-xs'
-                                    : 'bg-pink-100 text-pink-900 hover:bg-pink-200') +
+                                escapeHtml(b.tag) +
+                                '\')" class="rounded-xl border px-2.5 py-1 text-xs font-extrabold transition tabular-nums ' +
+                                badgeCls +
                                 '">' +
-                                escapeHtml(t) +
-                                ' (' +
-                                sumTag +
-                                ')</button>'
+                                escapeHtml(b.tag) +
+                                ': ' +
+                                toNonNegativeInt(b.counted) +
+                                '/' +
+                                toNonNegativeInt(b.target) +
+                                '</button>'
                             );
                         })
                         .join('');
@@ -1351,15 +1602,23 @@
                     tabsEl.innerHTML = tabHtml + newBtnHtml;
                 }
 
-                const matchingLogs = hist.filter((b) => normalizeBatchTag(b.tag) === state.counterActiveTag);
-                const currentBatchSum = matchingLogs.reduce((acc, b) => acc + toNonNegativeInt(b.qty), 0);
-                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
-                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+                const activeBatch = batches.find((b) => b.tag === state.counterActiveTag) || {
+                    tag: state.counterActiveTag,
+                    target: 0,
+                    counted: 0
+                };
+                const slMay = getRowTotalSewnCount(row);
 
                 if (curTagLabelEl) curTagLabelEl.textContent = state.counterActiveTag;
-                if (curBatchQtyEl) curBatchQtyEl.textContent = String(currentBatchSum);
+                if (curBatchQtyEl) {
+                    curBatchQtyEl.textContent = toNonNegativeInt(activeBatch.counted) + ' / ' + toNonNegativeInt(activeBatch.target);
+                }
+                if (editTargetTagEl) editTargetTagEl.textContent = state.counterActiveTag;
+                if (editTargetInputEl) editTargetInputEl.value = String(toNonNegativeInt(activeBatch.target));
                 if (totalOrderQtyEl) totalOrderQtyEl.textContent = slMay + ' / ' + slDon;
 
+                const hist = Array.isArray(row.batchHistory) ? row.batchHistory : [];
+                const matchingLogs = hist.filter((b) => normalizeBatchTag(b.tag) === state.counterActiveTag && toNonNegativeInt(b.qty) > 0);
                 if (logsEl) {
                     if (!matchingLogs.length) {
                         logsEl.innerHTML = '<p class="text-pink-500 text-center py-1">Chưa có lần đếm nào cho ' + escapeHtml(state.counterActiveTag) + '</p>';
@@ -1705,7 +1964,7 @@
                 setVal('field-vong-dau', row.vongDau && row.vongDau !== '-' ? row.vongDau : '');
                 setVal('field-p', row.p && row.p !== '-' ? row.p : '');
                 setVal('field-sl-don', row.slDon ?? row.slGhi ?? '');
-                setVal('field-sl-may', row.slMay ?? row.soLuongMay ?? '');
+                setVal('field-sl-may', getRowTotalSewnCount(row));
                 setVal('field-don-gia', row.donGia ?? 200);
                 setVal('field-ma-mau', row.maMau ?? row.hangBu ?? '');
                 updateSlDonLiveHint(document.getElementById('field-sl-don'), 'sl-don-live-total');
@@ -1724,14 +1983,22 @@
             function createRowObject(vals, photoDataUrl) {
                 const parsedBatch = parseBatchAndColor(vals.maMau);
                 const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const firstTag = parsedBatch.batchNo || '#1';
                 const initialHistory = [];
                 if (parsedBatch.batchNo || vals.slMay > 0) {
                     initialHistory.push({
-                        tag: parsedBatch.batchNo || '#1',
+                        tag: firstTag,
                         qty: toNonNegativeInt(vals.slMay),
                         at: nowTime
                     });
                 }
+                const initialBatches = [
+                    {
+                        tag: firstTag,
+                        target: toNonNegativeInt(vals.slDon),
+                        counted: toNonNegativeInt(vals.slMay)
+                    }
+                ];
                 return {
                     id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                     maDon: vals.maDon,
@@ -1743,6 +2010,7 @@
                     soLuongMay: vals.slMay,
                     donGia: vals.donGia,
                     maMau: vals.maMau,
+                    batches: initialBatches,
                     batchHistory: initialHistory,
                     photoDataUrl: photoDataUrl || '',
                     updatedAt: nowTime
@@ -1783,22 +2051,30 @@
 
                 if (existingIdx !== -1 && (parsedBatch.batchNo || (document.getElementById('field-ma-don')?.value || '').trim() !== '')) {
                     const existing = state.draftRows[existingIdx];
-                    const prevMay = toNonNegativeInt(existing.slMay ?? existing.soLuongMay);
-                    const nextMay = prevMay + toNonNegativeInt(vals.slMay);
                     const nextSlDon = vals.slDon > 0 ? vals.slDon : toNonNegativeInt(existing.slDon ?? existing.slGhi);
                     const prevHistory = Array.isArray(existing.batchHistory) ? existing.batchHistory.slice() : [];
-                    const batchTag = parsedBatch.batchNo || ('#' + (prevHistory.length + 1));
+                    const batches = buildNormalizedBatches(existing);
+                    const batchTag = parsedBatch.batchNo || getNextBatchTagForRow(existing);
+                    const bIdx = batches.findIndex((b) => b.tag === batchTag);
+                    if (bIdx === -1) {
+                        const allocated = batches.reduce((acc, b) => acc + toNonNegativeInt(b.target), 0);
+                        const autoTarget = Math.max(0, nextSlDon - allocated);
+                        batches.push({
+                            tag: batchTag,
+                            target: autoTarget,
+                            counted: toNonNegativeInt(vals.slMay)
+                        });
+                    } else {
+                        batches[bIdx].counted = toNonNegativeInt(batches[bIdx].counted) + toNonNegativeInt(vals.slMay);
+                    }
                     const nextHistory = appendBatchHistory(prevHistory, batchTag, vals.slMay, nowTime);
+                    const synced = syncRowWithBatches(existing, batches, nextHistory, nowTime);
 
-                    targetRow = Object.assign({}, existing, {
+                    targetRow = Object.assign({}, synced, {
                         slDon: nextSlDon,
                         slGhi: nextSlDon,
-                        slMay: nextMay,
-                        soLuongMay: nextMay,
                         donGia: vals.donGia,
-                        maMau: vals.maMau || existing.maMau,
-                        batchHistory: nextHistory,
-                        updatedAt: nowTime
+                        maMau: vals.maMau || existing.maMau
                     });
 
                     state.draftRows[existingIdx] = targetRow;
@@ -1868,6 +2144,11 @@
 
                 const vals = readFormValues();
                 const current = state.draftRows[idx];
+                const batches = buildNormalizedBatches(current);
+                if (batches.length === 1) {
+                    batches[0].target = vals.slDon;
+                    batches[0].counted = vals.slMay;
+                }
                 const updatedRow = Object.assign({}, current, {
                     maDon: vals.maDon,
                     vongDau: vals.vongDau,
@@ -1878,6 +2159,7 @@
                     soLuongMay: vals.slMay,
                     donGia: vals.donGia,
                     maMau: vals.maMau,
+                    batches: batches,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
 
@@ -2020,7 +2302,7 @@
                 setVal('edit-saved-vong-dau', target.vongDau && target.vongDau !== '-' ? target.vongDau : '');
                 setVal('edit-saved-p', target.p && target.p !== '-' ? target.p : '');
                 setVal('edit-saved-sl-don', target.slDon ?? target.slGhi ?? 0);
-                setVal('edit-saved-sl-may', target.slMay ?? target.soLuongMay ?? 0);
+                setVal('edit-saved-sl-may', getRowTotalSewnCount(target));
                 setVal('edit-saved-don-gia', target.donGia ?? 200);
                 setVal('edit-saved-ma-mau', target.maMau ?? target.hangBu ?? '');
                 updateSlDonLiveHint(document.getElementById('edit-saved-sl-don'), 'edit-sl-don-live-total');
@@ -2054,11 +2336,16 @@
                 const rawDg = (document.getElementById('edit-saved-don-gia')?.value ?? '').trim();
                 const donGia = rawDg === '' ? 200 : toNonNegativeInt(rawDg);
                 const maMau = (document.getElementById('edit-saved-ma-mau')?.value || '').trim();
-                const prevMay = toNonNegativeInt(state.savedRows[idx].slMay ?? state.savedRows[idx].soLuongMay);
+                const prevMay = getRowTotalSewnCount(state.savedRows[idx]);
                 const parsedBatch = parseBatchAndColor(maMau);
                 const prevHistory = Array.isArray(state.savedRows[idx].batchHistory)
                     ? state.savedRows[idx].batchHistory.slice()
                     : [];
+                const batches = buildNormalizedBatches(state.savedRows[idx]);
+                if (batches.length === 1) {
+                    batches[0].target = slDon;
+                    batches[0].counted = slMay;
+                }
                 const nextHistory =
                     slMay !== prevMay || parsedBatch.batchNo
                         ? appendBatchHistory(
@@ -2079,6 +2366,7 @@
                     soLuongMay: slMay,
                     donGia: donGia,
                     maMau: maMau,
+                    batches: batches,
                     batchHistory: nextHistory,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
@@ -2098,7 +2386,7 @@
                 const vongDau = row.vongDau || '-';
                 const p = row.p || '-';
                 const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const slMay = getRowTotalSewnCount(row);
                 const maMau = row.maMau ?? row.hangBu ?? '';
                 return (
                     'Mã: ' + maDon +
@@ -2160,7 +2448,7 @@
                 if (!row) return;
 
                 const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const slMay = getRowTotalSewnCount(row);
                 const maMau = row.maMau ?? row.hangBu ?? '-';
                 titleEl.textContent =
                     'Mã: ' + (row.maDon || '-') +
@@ -2192,27 +2480,12 @@
                 }
 
                 const current = pool[idx];
-                const oldMay = toNonNegativeInt(current.slMay ?? current.soLuongMay);
-                const newMay = oldMay + addQty;
-                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-                const prevHistory = Array.isArray(current.batchHistory) ? current.batchHistory : [];
-                const nextBatchTag = '#' + (prevHistory.length + 1);
+                const batches = buildNormalizedBatches(current);
+                const targetBatch = batches[batches.length - 1] || { tag: '#1', target: 0, counted: 0 };
+                const ok = addQtyToRowBatch(source, id, targetBatch.tag, addQty);
+                if (!ok) return;
 
-                pool[idx] = Object.assign({}, current, {
-                    slMay: newMay,
-                    soLuongMay: newMay,
-                    batchHistory: appendBatchHistory(prevHistory, nextBatchTag, addQty, nowTime),
-                    updatedAt: nowTime
-                });
-
-                if (source === 'saved') {
-                    persistSavedRows();
-                } else {
-                    persistDraftRows();
-                }
-
-                renderDraftPage();
-                renderSavedPage();
+                const newMay = getRowTotalSewnCount(pool[idx]);
                 window.closeAddSewnModal();
                 showToast('Đã cộng thêm +' + addQty + ' (Tổng SL may: ' + newMay + ')');
             };
@@ -2248,7 +2521,7 @@
                 const headers = ['STT', 'Mã đơn', 'Vòng đầu', 'P', 'SL đơn', 'SL may', 'Đơn giá', 'Mã màu', 'Thành tiền'];
                 const rows = state.savedRows.map((r, i) => {
                     const slDon = toNonNegativeInt(r.slDon ?? r.slGhi);
-                    const slMay = toNonNegativeInt(r.slMay ?? r.soLuongMay);
+                    const slMay = getRowTotalSewnCount(r);
                     const dg = toNonNegativeInt(r.donGia || 200);
                     const amount = slMay * dg;
                     return [
@@ -2285,10 +2558,11 @@
                 const p = row.p || '-';
                 const maMau = row.maMau ?? row.hangBu ?? '';
                 const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const slMay = getRowTotalSewnCount(row);
                 const dg = toNonNegativeInt(row.donGia || 200);
                 const amount = slMay * dg;
                 const isCompleted = slDon > 0 && slMay >= slDon;
+                const batches = buildNormalizedBatches(row);
                 const camLabel = row.photoDataUrl ? 'Chụp lại' : 'Chụp ảnh';
                 const imgSrc =
                     row.photoDataUrl ||
@@ -2300,7 +2574,7 @@
 
                 const subBoxClass = isCompleted
                     ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
-                    : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
+                    : 'rounded-xl bg-pink-5 border border-pink-100 p-2';
 
                 const cellClass = isCompleted
                     ? 'rounded-lg bg-red-800/80 py-1.5 px-1 border border-red-400/50 flex flex-col justify-between text-center'
@@ -2385,49 +2659,39 @@
                     '<div class="' + cellClass + '"><span class="' + labelClass + '">Đơn giá</span><strong class="' + valClass + '">' + formatMoney(dg) + '</strong></div>' +
                     '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
                     '</div>' +
-                    (Array.isArray(row.batchHistory) && row.batchHistory.length
-                        ? '<div class="mt-1.5 flex items-center gap-1 flex-wrap">' +
-                          row.batchHistory
-                              .map(
-                                  (b) =>
-                                      '<button type="button" onclick="openBatchCounter(\'' +
-                                      mode +
-                                      '\', \'' +
-                                      safeId +
-                                      '\', \'' +
-                                      escapeHtml(b.tag || '#1') +
-                                      '\', false)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold transition active:scale-95 ' +
-                                      (isCompleted
-                                          ? 'bg-red-900/90 hover:bg-red-950 text-red-100 border border-red-300/40'
-                                          : 'bg-white hover:bg-pink-100 text-pink-800 border border-pink-200') +
-                                      '">' +
-                                      escapeHtml(b.tag || '#') +
-                                      ': ' +
-                                      toNonNegativeInt(b.qty) +
-                                      ' cái</button>'
-                              )
-                              .join('') +
-                          '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
-                          mode +
-                          '\', \'' +
-                          safeId +
-                          '\')" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
-                          (isCompleted
-                              ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
-                              : 'bg-pink-600 hover:bg-pink-700 text-white') +
-                          '">+ Thêm #</button>' +
-                          '</div>'
-                        : '<div class="mt-1.5 flex items-center gap-1">' +
-                          '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
-                          mode +
-                          '\', \'' +
-                          safeId +
-                          '\')" class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
-                          (isCompleted
-                              ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
-                              : 'bg-pink-600 hover:bg-pink-700 text-white') +
-                          '">+ Thêm #</button>' +
-                          '</div>') +
+                    '<div class="mt-1.5 flex items-center gap-1 flex-wrap">' +
+                    batches
+                        .map((b) => {
+                            const badgeCls = getBatchStatusBadgeClasses(b, false);
+                            return (
+                                '<button type="button" onclick="openBatchCounter(\'' +
+                                mode +
+                                '\', \'' +
+                                safeId +
+                                '\', \'' +
+                                escapeHtml(b.tag) +
+                                '\', false)" class="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums transition active:scale-95 ' +
+                                badgeCls +
+                                '">' +
+                                escapeHtml(b.tag) +
+                                ': ' +
+                                toNonNegativeInt(b.counted) +
+                                '/' +
+                                toNonNegativeInt(b.target) +
+                                '</button>'
+                            );
+                        })
+                        .join('') +
+                    '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
+                    mode +
+                    '\', \'' +
+                    safeId +
+                    '\')" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
+                    (isCompleted
+                        ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
+                        : 'bg-pink-600 hover:bg-pink-700 text-white') +
+                    '">+ Thêm #</button>' +
+                    '</div>' +
                     '</div>' +
                     '</article>'
                 );
@@ -2444,7 +2708,7 @@
                 let totalMaMau = 0;
 
                 state.draftRows.forEach((r) => {
-                    totalMay += toNonNegativeInt(r.slMay ?? r.soLuongMay);
+                    totalMay += getRowTotalSewnCount(r);
                     if (String(r.maMau ?? r.hangBu ?? '').trim() !== '') {
                         totalMaMau += 1;
                     }
@@ -2481,7 +2745,7 @@
                 let totalAmount = 0;
 
                 state.savedRows.forEach((r) => {
-                    const sl = toNonNegativeInt(r.slMay ?? r.soLuongMay);
+                    const sl = getRowTotalSewnCount(r);
                     const dg = toNonNegativeInt(r.donGia || 200);
                     totalMay += sl;
                     totalAmount += sl * dg;
@@ -2652,7 +2916,7 @@
                         row.maDon,
                         row.vongDau,
                         row.p,
-                        row.slMay ?? row.soLuongMay,
+                        getRowTotalSewnCount(row),
                         row.maMau ?? row.hangBu
                     );
                 if (img) img.src = src;
