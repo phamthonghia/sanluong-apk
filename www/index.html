@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ghi Sản Lượng Bằng Hình Ảnh</title>
+    <title>Ghi Sản Lượng Hình Ảnh</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,7 +46,7 @@
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm font-extrabold text-pink-950 truncate">Ghi Sản Lượng Hình Ảnh</h1>
-                        <p class="text-[11px] text-pink-600 truncate">Nhập nhanh • Chụp ảnh • Lưu trữ</p>
+                        <p class="text-[11px] text-pink-600 truncate">Nhập nhanh • Chia & Đếm # • Lưu trữ</p>
                     </div>
                 </div>
             </div>
@@ -183,7 +183,7 @@
                                 onblur="normalizeSumExpressionInput(this, 'sl-don-live-total')"
                                 class="w-full h-11 rounded-xl border-2 border-pink-200 bg-white px-2.5 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                             />
-                            <span id="sl-don-live-total" class="text-[10px] font-bold text-pink-600 mt-0.5 leading-tight tabular-nums">Cách ra để cộng</span>
+                            <span id="sl-don-live-total" class="text-[10px] font-bold text-pink-600 mt-0.5 leading-tight tabular-nums">Cách ra hoặc +</span>
                         </div>
 
                         <!-- 5. SL may -->
@@ -412,13 +412,12 @@
                     <label for="add-sewn-qty" class="block text-[11px] font-extrabold text-pink-900 mb-1">2. Số lượng vừa may thêm</label>
                     <input
                         id="add-sewn-qty"
-                        type="number"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        min="1"
-                        step="1"
-                        placeholder="Nhập số lượng cộng thêm..."
-                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitAddSewnQty(); }"
+                        type="text"
+                        inputmode="decimal"
+                        placeholder="Nhập số lượng cộng thêm (VD: 20 hoặc 10 10)..."
+                        onkeydown="handleAddSewnQtyKeydown(event)"
+                        onbeforeinput="handleAddSewnQtyBeforeInput(event)"
+                        oninput="handleAddSewnQtyInput(event)"
                         class="w-full h-12 rounded-xl border-2 border-pink-300 bg-white px-3 text-base font-extrabold text-pink-950 placeholder:text-pink-300 placeholder:font-semibold focus:border-pink-600 focus:outline-none tabular-nums"
                     />
                 </div>
@@ -582,7 +581,7 @@
                         onblur="normalizeSumExpressionInput(this, 'edit-sl-don-live-total')"
                         class="w-full h-10 rounded-xl border-2 border-pink-200 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
                     />
-                    <span id="edit-sl-don-live-total" class="text-[10px] font-bold text-pink-600 mt-0.5 block leading-tight tabular-nums">Cách ra để cộng</span>
+                    <span id="edit-sl-don-live-total" class="text-[10px] font-bold text-pink-600 mt-0.5 block leading-tight tabular-nums">Cách ra hoặc +</span>
                 </div>
                 <div>
                     <label for="edit-saved-sl-may" class="block text-[11px] font-extrabold text-pink-900 mb-1">5. SL may</label>
@@ -637,7 +636,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL 5: TRANG ĐẾM HÀNG THEO MỤC # (NÓI HOẶC GHI ĐỀU ĐƯỢC) -->
+    <!-- MODAL 5: TẠO / CHIA / ĐẾM HÀNG THEO MỤC #                  -->
     <!-- ========================================================= -->
     <div id="batch-counter-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
         <div class="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-3 border border-pink-200 max-h-[92vh] overflow-y-auto">
@@ -659,85 +658,99 @@
             </div>
 
             <!-- Chọn nhanh hoặc tạo mới mục # trong đơn -->
-            <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <label class="block text-[11px] font-extrabold text-pink-900">Các đợt # của đơn này (bấm để chuyển)</label>
-                    <span id="counter-allocation-summary" class="text-[10px] font-bold text-pink-700 tabular-nums"></span>
-                </div>
+            <div class="space-y-1.5">
+                <label class="block text-[11px] font-extrabold text-pink-900">Các đợt # của đơn này (bấm để chuyển)</label>
                 <div id="counter-batch-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
 
-                <!-- Khung nhập số lượng chia cho # mới (khi bấm + Thêm #) -->
-                <div id="new-batch-target-box" class="hidden mt-2 rounded-2xl border border-pink-300 bg-pink-50/90 p-2.5 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span id="new-batch-target-label" class="text-xs font-extrabold text-pink-950">Chia số lượng cho #mới</span>
-                        <span id="new-batch-remaining-hint" class="text-[10px] font-bold text-pink-700 tabular-nums">Còn lại: 0</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <input
-                            id="new-batch-target-input"
-                            type="number"
-                            inputmode="numeric"
-                            pattern="[0-9]*"
-                            min="0"
-                            step="1"
-                            placeholder="Nhập SL chia cho # này..."
-                            onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmCreateNewBatchWithTarget(); }"
-                            class="flex-1 h-10 rounded-xl border-2 border-pink-300 bg-white px-2.5 text-xs font-extrabold text-pink-950 placeholder:text-pink-300 focus:border-pink-600 focus:outline-none tabular-nums"
-                        />
+                <!-- Khung tạo đợt # mới & chia số lượng mục tiêu -->
+                <div id="create-batch-panel" class="hidden rounded-2xl border border-pink-200 bg-pink-50/80 p-2.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-pink-950">Tạo đợt # mới</span>
                         <button
                             type="button"
-                            onclick="confirmCreateNewBatchWithTarget()"
-                            class="h-10 rounded-xl bg-pink-600 hover:bg-pink-700 text-white px-3 text-xs font-extrabold transition active:scale-95 shrink-0"
+                            onclick="toggleCreateBatchPanel(false)"
+                            class="text-[10px] font-bold text-pink-600 hover:underline"
                         >
-                            Tạo #
-                        </button>
-                        <button
-                            type="button"
-                            onclick="cancelCreateNewBatch()"
-                            class="h-10 rounded-xl border border-pink-200 bg-white hover:bg-pink-100 text-pink-800 px-2.5 text-xs font-bold transition shrink-0"
-                        >
-                            Hủy
+                            Ẩn
                         </button>
                     </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="new-batch-name-input" class="block text-[10px] font-bold text-pink-800 mb-0.5">Tên đợt (#3, #4...)</label>
+                            <input
+                                id="new-batch-name-input"
+                                type="text"
+                                enterkeyhint="next"
+                                placeholder="Tự động #..."
+                                onkeydown="handleNewBatchNameKeydown(event)"
+                                onbeforeinput="handleNewBatchNameBeforeInput(event)"
+                                oninput="handleNewBatchNameInput(event)"
+                                class="w-full h-9 rounded-xl border border-pink-300 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label for="new-batch-split-input" class="block text-[10px] font-bold text-pink-800 mb-0.5">SL chia cho đợt</label>
+                            <input
+                                id="new-batch-split-input"
+                                type="text"
+                                inputmode="decimal"
+                                enterkeyhint="done"
+                                placeholder="VD: 50"
+                                onkeydown="handleNewBatchSplitKeydown(event)"
+                                onbeforeinput="handleNewBatchSplitBeforeInput(event)"
+                                oninput="handleNewBatchSplitInput(event)"
+                                class="w-full h-9 rounded-xl border border-pink-300 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums"
+                            />
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="confirmCreateNewBatch()"
+                        class="w-full rounded-xl bg-pink-600 hover:bg-pink-700 text-white py-1.5 px-3 text-xs font-extrabold transition active:scale-[0.98]"
+                    >
+                        Tạo đợt & Chia số lượng
+                    </button>
                 </div>
             </div>
 
-            <!-- Thẻ số đếm hiện tại của mục # -->
-            <div class="rounded-2xl bg-pink-50 border border-pink-200 p-3 space-y-2">
+            <!-- Ô chỉnh/nhập SL chia cho đợt # hiện tại -->
+            <div class="rounded-2xl border border-pink-200 bg-white p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <p class="text-[10px] font-bold uppercase text-pink-600">Đã đếm mục <span id="counter-current-tag-label">#1</span></p>
-                        <p id="counter-current-batch-qty" class="text-2xl font-extrabold text-pink-950 tabular-nums mt-0.5">0 / 0</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[10px] font-bold uppercase text-pink-600">Tổng SL may / SL đơn</p>
-                        <p id="counter-total-order-qty" class="text-sm font-extrabold text-pink-900 tabular-nums mt-1">0 / 0</p>
-                    </div>
+                    <label for="batch-split-target-input" class="text-[11px] font-extrabold text-pink-900">
+                        SL chia của <span id="batch-split-tag-label">#1</span> (còn lại chia: <span id="batch-remaining-to-split" class="text-emerald-700 tabular-nums">0</span>)
+                    </label>
                 </div>
+                <div class="flex items-center gap-1.5">
+                    <input
+                        id="batch-split-target-input"
+                        type="text"
+                        inputmode="decimal"
+                        enterkeyhint="done"
+                        placeholder="Nhập SL chia..."
+                        onkeydown="handleBatchSplitKeydown(event)"
+                        onbeforeinput="handleBatchSplitBeforeInput(event)"
+                        oninput="handleBatchSplitInput(event)"
+                        class="flex-1 h-10 rounded-xl border-2 border-pink-200 bg-pink-50/60 px-2.5 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:bg-white focus:outline-none tabular-nums"
+                    />
+                    <button
+                        type="button"
+                        onclick="saveCurrentBatchSplitTarget(true)"
+                        class="h-10 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-950 px-3 text-xs font-extrabold transition active:scale-95 shrink-0"
+                    >
+                        Lưu chia
+                    </button>
+                </div>
+            </div>
 
-                <!-- Chỉnh số lượng chia cho mục # đang chọn -->
-                <div class="pt-1.5 border-t border-pink-200/80 flex items-center justify-between gap-2">
-                    <label for="counter-edit-target-input" class="text-[11px] font-bold text-pink-900 shrink-0">SL chia của <span id="counter-edit-target-tag">#1</span>:</label>
-                    <div class="flex items-center gap-1.5">
-                        <input
-                            id="counter-edit-target-input"
-                            type="number"
-                            inputmode="numeric"
-                            pattern="[0-9]*"
-                            min="0"
-                            step="1"
-                            placeholder="0"
-                            onkeydown="if (event.key === 'Enter') { event.preventDefault(); updateActiveBatchTarget(); }"
-                            class="w-24 h-8 rounded-lg border border-pink-300 bg-white px-2 text-xs font-extrabold text-pink-950 focus:border-pink-600 focus:outline-none tabular-nums text-right"
-                        />
-                        <button
-                            type="button"
-                            onclick="updateActiveBatchTarget()"
-                            class="h-8 rounded-lg bg-pink-200 hover:bg-pink-300 text-pink-950 px-2.5 text-[11px] font-extrabold transition"
-                        >
-                            Lưu chia
-                        </button>
-                    </div>
+            <!-- Thẻ số đếm hiện tại của mục # (tô đỏ khi đạt đủ SL chia) -->
+            <div id="counter-status-card" class="rounded-2xl bg-pink-50 border border-pink-200 p-3 flex items-center justify-between gap-2 transition-colors">
+                <div>
+                    <p id="counter-status-label" class="text-[10px] font-bold uppercase text-pink-600">Đã đếm / SL chia <span id="counter-current-tag-label">#1</span></p>
+                    <p id="counter-current-batch-qty" class="text-2xl font-extrabold text-pink-950 tabular-nums mt-0.5">0 / 0</p>
+                </div>
+                <div class="text-right">
+                    <p id="counter-total-order-label" class="text-[10px] font-bold uppercase text-pink-600">Tổng SL may / SL đơn</p>
+                    <p id="counter-total-order-qty" class="text-sm font-extrabold text-pink-900 tabular-nums mt-1">0 / 0</p>
                 </div>
             </div>
 
@@ -756,23 +769,23 @@
                     </button>
                 </div>
                 <p id="voice-counter-transcript" class="min-h-[34px] rounded-xl bg-white border border-amber-200 px-2.5 py-1.5 text-xs font-semibold text-pink-950">
-                    Ví dụ nói: "thêm 25 cái", "hai mươi lăm" hoặc "15"
+                    Ví dụ nói: "thêm 25 cái" hoặc "15"
                 </p>
             </div>
 
             <!-- Chế độ 2: Ghi số trực tiếp hoặc bấm cộng nhanh -->
             <div class="space-y-2">
-                <label for="counter-manual-input" class="block text-[11px] font-extrabold text-pink-900">Hoặc ghi số lượng vào đây</label>
+                <label for="counter-manual-input" class="block text-[11px] font-extrabold text-pink-900">Hoặc ghi số lượng đã may vào đây</label>
                 <div class="flex items-center gap-1.5">
                     <input
                         id="counter-manual-input"
-                        type="number"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        min="0"
-                        step="1"
-                        placeholder="Nhập số lượng..."
-                        onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyCounterManualAdd(); }"
+                        type="text"
+                        inputmode="decimal"
+                        enterkeyhint="done"
+                        placeholder="Nhập số lượng đã may..."
+                        onkeydown="handleCounterManualKeydown(event)"
+                        onbeforeinput="handleCounterManualBeforeInput(event)"
+                        oninput="handleCounterManualInput(event)"
                         class="flex-1 h-11 rounded-xl border-2 border-pink-200 bg-white px-3 text-sm font-extrabold text-pink-950 placeholder:text-pink-300 focus:border-pink-600 focus:outline-none tabular-nums"
                     />
                     <button
@@ -850,10 +863,42 @@
                 counterSource: null,
                 counterRowId: null,
                 counterActiveTag: '#1',
+                createBatchPanelOpen: false,
                 voiceRecognition: null,
-                nativePartialListener: null,
                 isVoiceListening: false
             };
+
+            function isNewlineOrDownEvent(event) {
+                if (!event) return false;
+                const key = event.key || '';
+                const code = event.code || '';
+                const keyCode = event.keyCode || event.which || 0;
+                const inputType = event.inputType || '';
+                return (
+                    key === 'Enter' ||
+                    code === 'Enter' ||
+                    code === 'NumpadEnter' ||
+                    key === 'ArrowDown' ||
+                    code === 'ArrowDown' ||
+                    key === 'Go' ||
+                    key === 'Next' ||
+                    key === 'Done' ||
+                    keyCode === 13 ||
+                    keyCode === 40 ||
+                    inputType === 'insertParagraph' ||
+                    inputType === 'insertLineBreak'
+                );
+            }
+
+            const debouncedActionMap = {};
+            function runDebounced(actionKey, waitMs, fn) {
+                const now = Date.now();
+                const last = debouncedActionMap[actionKey] || 0;
+                if (now - last < waitMs) return false;
+                debouncedActionMap[actionKey] = now;
+                fn();
+                return true;
+            }
 
             function hideActiveKeyboard() {
                 try {
@@ -912,7 +957,7 @@
                 return Math.floor(n);
             }
 
-            // Tính tổng chuỗi số cách nhau bằng khoảng trắng hoặc dấu '+' (VD: "100 50" -> 150)
+            // Tính tổng chuỗi số cách nhau bằng khoảng trắng hoặc dấu '+' (VD: "100 50 20" -> 170)
             function evaluateSlDonSum(val) {
                 const raw = String(val ?? '').trim();
                 if (!raw) return 0;
@@ -933,7 +978,7 @@
                 if (!hintEl) return;
                 const raw = String(el?.value ?? '');
                 if (!raw.trim()) {
-                    hintEl.textContent = 'Cách ra để cộng';
+                    hintEl.textContent = 'Cách ra hoặc +';
                     hintEl.className = 'text-[10px] font-bold text-pink-600 mt-0.5 block leading-tight tabular-nums';
                     return;
                 }
@@ -1072,41 +1117,40 @@
                 }
             };
 
+            function focusElementSafely(el) {
+                if (!el || typeof el.focus !== 'function') return;
+                const applyFocus = () => {
+                    try {
+                        el.focus({ preventScroll: false });
+                        if (el.type === 'text' && typeof el.setSelectionRange === 'function') {
+                            const len = (el.value || '').length;
+                            el.setSelectionRange(len, len);
+                        }
+                    } catch (_) {}
+                };
+                applyFocus();
+                requestAnimationFrame(() => setTimeout(applyFocus, 15));
+            }
+
             function focusFieldByIndex(targetIdx) {
                 try {
                     const clamped = Math.max(0, Math.min(FIELD_IDS.length - 1, targetIdx));
-                    const el = document.getElementById(FIELD_IDS[clamped]);
-                    if (!el) return;
-                    const applyFocus = () => {
-                        try {
-                            el.focus({ preventScroll: false });
-                            if (el.type === 'text' && typeof el.setSelectionRange === 'function') {
-                                const len = (el.value || '').length;
-                                el.setSelectionRange(len, len);
-                            }
-                        } catch (_) {}
-                    };
-                    applyFocus();
-                    requestAnimationFrame(() => setTimeout(applyFocus, 15));
+                    focusElementSafely(document.getElementById(FIELD_IDS[clamped]));
                 } catch (_) {}
             }
 
-            let lastAdvanceAt = 0;
             function triggerNextField(index, isLastField) {
-                const now = Date.now();
-                if (now - lastAdvanceAt < 80) return;
-                lastAdvanceAt = now;
-
-                if (index === 3) {
-                    const slDonEl = document.getElementById('field-sl-don');
-                    if (slDonEl) window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
-                }
-
-                if (!isLastField) {
-                    focusFieldByIndex(index + 1);
-                } else {
-                    advanceFromLastField();
-                }
+                runDebounced('field-nav-' + index, 90, () => {
+                    if (index === 3) {
+                        const slDonEl = document.getElementById('field-sl-don');
+                        if (slDonEl) window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
+                    }
+                    if (!isLastField) {
+                        focusFieldByIndex(index + 1);
+                    } else {
+                        advanceFromLastField();
+                    }
+                });
             }
 
             function handleDirectionalNav(event, index, isLastField) {
@@ -1117,14 +1161,7 @@
 
                 const isDown = key === 'ArrowDown' || code === 'ArrowDown' || keyCode === 40;
                 const isUp = key === 'ArrowUp' || code === 'ArrowUp' || keyCode === 38;
-                const isEnter =
-                    key === 'Enter' ||
-                    code === 'Enter' ||
-                    code === 'NumpadEnter' ||
-                    key === 'Go' ||
-                    key === 'Next' ||
-                    key === 'Done' ||
-                    keyCode === 13;
+                const isEnter = isNewlineOrDownEvent(event) && !isDown;
 
                 if (isDown) {
                     event.preventDefault();
@@ -1134,11 +1171,13 @@
 
                 if (isUp) {
                     event.preventDefault();
-                    if (index === 3) {
-                        const slDonEl = document.getElementById('field-sl-don');
-                        if (slDonEl) window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
-                    }
-                    focusFieldByIndex(index - 1);
+                    runDebounced('field-up-' + index, 90, () => {
+                        if (index === 3) {
+                            const slDonEl = document.getElementById('field-sl-don');
+                            if (slDonEl) window.normalizeSumExpressionInput(slDonEl, 'sl-don-live-total');
+                        }
+                        focusFieldByIndex(index - 1);
+                    });
                     return true;
                 }
 
@@ -1226,23 +1265,6 @@
                 ].join('||');
             }
 
-            function appendBatchHistory(existingHistory, batchTag, qty, timeStr) {
-                const hist = Array.isArray(existingHistory) ? existingHistory.slice() : [];
-                const addQty = toNonNegativeInt(qty);
-                const tag = normalizeBatchTag(batchTag) || ('#' + (hist.length + 1));
-                if (addQty > 0 || batchTag) {
-                    hist.push({
-                        tag: tag,
-                        qty: addQty,
-                        at: timeStr || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-                    });
-                }
-                return hist;
-            }
-
-            // =========================================================
-            // QUẢN LÝ ĐỢT #, SỐ LƯỢNG CHIA & TRẠNG THÁI TRẮNG / ĐỎ
-            // =========================================================
             function normalizeBatchTag(rawTag) {
                 const s = String(rawTag ?? '').trim();
                 if (!s) return '';
@@ -1252,16 +1274,22 @@
             }
 
             function getNextBatchTagForRow(row) {
-                const batches = Array.isArray(row?.batches) ? row.batches : [];
+                const splits = row?.batchSplits && typeof row.batchSplits === 'object' ? row.batchSplits : {};
                 const hist = Array.isArray(row?.batchHistory) ? row.batchHistory : [];
                 let maxNum = 0;
-                batches.forEach((b) => {
-                    const m = String(b?.tag || '').match(/(\d+)/);
-                    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+                Object.keys(splits).forEach((k) => {
+                    const m = String(k).match(/(\d+)/);
+                    if (m) {
+                        const n = parseInt(m[1], 10);
+                        if (n > maxNum) maxNum = n;
+                    }
                 });
                 hist.forEach((b) => {
                     const m = String(b?.tag || '').match(/(\d+)/);
-                    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+                    if (m) {
+                        const n = parseInt(m[1], 10);
+                        if (n > maxNum) maxNum = n;
+                    }
                 });
                 return '#' + (maxNum + 1);
             }
@@ -1282,102 +1310,119 @@
                 renderSavedPage();
             }
 
-            // Chuẩn hóa dữ liệu các đợt # (mỗi đợt có tag, target là SL chia từ tổng SL đơn, counted là SL đã đếm)
-            function buildNormalizedBatches(row) {
-                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
-                const hist = Array.isArray(row?.batchHistory) ? row.batchHistory : [];
-                const rawBatches = Array.isArray(row?.batches) ? row.batches : [];
-                const map = new Map();
+            function ensureRowBatchStructure(row) {
+                const splits = Object.assign({}, row?.batchSplits && typeof row.batchSplits === 'object' ? row.batchSplits : {});
+                const hist = Array.isArray(row?.batchHistory) ? row.batchHistory.slice() : [];
+                const orderedTags = [];
 
-                rawBatches.forEach((b) => {
-                    const tag = normalizeBatchTag(b?.tag) || '#1';
-                    const existing = map.get(tag) || { tag, target: 0, counted: 0 };
-                    existing.target = Math.max(existing.target, toNonNegativeInt(b?.target));
-                    existing.counted = Math.max(existing.counted, toNonNegativeInt(b?.counted));
-                    map.set(tag, existing);
+                Object.keys(splits).forEach((rawK) => {
+                    const t = normalizeBatchTag(rawK);
+                    if (t && !orderedTags.includes(t)) orderedTags.push(t);
+                    splits[t] = toNonNegativeInt(splits[rawK]);
                 });
 
-                const histSumByTag = new Map();
-                hist.forEach((h) => {
-                    const tag = normalizeBatchTag(h?.tag) || '#1';
-                    histSumByTag.set(tag, (histSumByTag.get(tag) || 0) + toNonNegativeInt(h?.qty));
-                    if (!map.has(tag)) {
-                        map.set(tag, { tag, target: 0, counted: 0 });
+                hist.forEach((b) => {
+                    const t = normalizeBatchTag(b?.tag) || '#1';
+                    if (!orderedTags.includes(t)) orderedTags.push(t);
+                });
+
+                if (!orderedTags.length) {
+                    orderedTags.push('#1');
+                    if (typeof splits['#1'] !== 'number') {
+                        splits['#1'] = toNonNegativeInt(row?.slDon ?? row?.slGhi);
                     }
-                });
+                }
 
-                histSumByTag.forEach((sumQty, tag) => {
-                    const item = map.get(tag);
-                    if (item) {
-                        item.counted = Math.max(item.counted, sumQty);
-                    }
-                });
-
-                const list = Array.from(map.values()).sort((a, b) => {
-                    const na = parseInt(String(a.tag).replace(/\D/g, ''), 10) || 0;
-                    const nb = parseInt(String(b.tag).replace(/\D/g, ''), 10) || 0;
+                orderedTags.sort((a, b) => {
+                    const na = parseInt(String(a).replace(/\D/g, ''), 10) || 9999;
+                    const nb = parseInt(String(b).replace(/\D/g, ''), 10) || 9999;
                     return na - nb;
                 });
 
-                // Nếu chưa có đợt nào thì khởi tạo #1 mặc định lấy mục tiêu là tổng SL đơn
-                if (!list.length) {
-                    const initMay = toNonNegativeInt(row?.slMay ?? row?.soLuongMay);
-                    list.push({
-                        tag: '#1',
-                        target: slDon,
-                        counted: initMay
+                orderedTags.forEach((t) => {
+                    if (typeof splits[t] !== 'number') splits[t] = 0;
+                });
+
+                return { orderedTags, splits, hist };
+            }
+
+            function getBatchCountedQty(hist, tag) {
+                const norm = normalizeBatchTag(tag);
+                return (Array.isArray(hist) ? hist : [])
+                    .filter((b) => normalizeBatchTag(b?.tag) === norm)
+                    .reduce((acc, b) => acc + toNonNegativeInt(b?.qty), 0);
+            }
+
+            function getTotalAllocatedSplit(splits, excludeTag) {
+                const ex = excludeTag ? normalizeBatchTag(excludeTag) : '';
+                return Object.keys(splits || {}).reduce((sum, k) => {
+                    const norm = normalizeBatchTag(k);
+                    if (ex && norm === ex) return sum;
+                    return sum + toNonNegativeInt(splits[k]);
+                }, 0);
+            }
+
+            // Điều chỉnh số lượng chia hợp lý so với tổng SL đơn và các đợt đã phân bổ trước đó
+            function clampSplitTargetForRow(row, splits, targetTag, requestedQty) {
+                const normTag = normalizeBatchTag(targetTag) || '#1';
+                const desired = Math.max(0, toNonNegativeInt(requestedQty));
+                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
+                if (slDon <= 0) return desired;
+                const otherAllocated = getTotalAllocatedSplit(splits, normTag);
+                const maxAllowed = Math.max(0, slDon - otherAllocated);
+                return Math.min(desired, maxAllowed);
+            }
+
+            // Tự động phân bổ phần còn lại của tổng SL đơn cho đợt # đầu tiên khi tạo thêm đợt # mới (VD: tổng 500, tạo #2 chia 200 -> #1 còn 300, #2 là 200)
+            function allocateSplitForNewOrUpdatedBatch(row, currentSplits, targetTag, requestedQty) {
+                const normTag = normalizeBatchTag(targetTag) || '#1';
+                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
+                const nextSplits = Object.assign({}, currentSplits || {});
+                const desired = Math.max(0, toNonNegativeInt(requestedQty));
+
+                if (slDon <= 0) {
+                    nextSplits[normTag] = desired;
+                    return { nextSplits, appliedQty: desired, requestedQty: desired };
+                }
+
+                const otherAllocated = getTotalAllocatedSplit(nextSplits, normTag);
+                const maxPossible = Math.max(0, slDon - otherAllocated);
+                let appliedQty = Math.min(desired, maxPossible);
+
+                // Nếu người dùng nhập số chia lớn hơn phần còn trống hiện tại (ví dụ #1 đang giữ cả 500, giờ tạo #2 nhập 200),
+                // tự động nhả bớt phần chưa đếm ở các đợt # khác (ưu tiên đợt đầu tiên) để đủ chỗ cho #2
+                if (desired > maxPossible && desired <= slDon) {
+                    let deficit = desired - maxPossible;
+                    const keys = Object.keys(nextSplits).map(normalizeBatchTag).filter((k) => k && k !== normTag);
+                    for (let i = 0; i < keys.length && deficit > 0; i++) {
+                        const k = keys[i];
+                        const curVal = toNonNegativeInt(nextSplits[k]);
+                        const countedVal = getBatchCountedQty(row?.batchHistory, k);
+                        const reducible = Math.max(0, curVal - countedVal);
+                        const take = Math.min(reducible, deficit);
+                        nextSplits[k] = Math.max(0, curVal - take);
+                        deficit -= take;
+                    }
+                    const newMax = Math.max(0, slDon - getTotalAllocatedSplit(nextSplits, normTag));
+                    appliedQty = Math.min(desired, newMax);
+                }
+
+                nextSplits[normTag] = appliedQty;
+                return { nextSplits, appliedQty, requestedQty: desired };
+            }
+
+            function appendBatchHistory(existingHistory, batchTag, qty, timeStr) {
+                const hist = Array.isArray(existingHistory) ? existingHistory.slice() : [];
+                const addQty = toNonNegativeInt(qty);
+                const tag = normalizeBatchTag(batchTag) || ('#' + (hist.length + 1));
+                if (addQty > 0 || batchTag) {
+                    hist.push({
+                        tag: tag,
+                        qty: addQty,
+                        at: timeStr || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                     });
                 }
-
-                return list;
-            }
-
-            function getRowTotalSewnCount(row) {
-                const batches = buildNormalizedBatches(row);
-                const batchTotal = batches.reduce((acc, b) => acc + toNonNegativeInt(b.counted), 0);
-                const rawMay = toNonNegativeInt(row?.slMay ?? row?.soLuongMay);
-                if (Array.isArray(row?.batches) && row.batches.length > 0) {
-                    return batchTotal;
-                }
-                if (Array.isArray(row?.batchHistory) && row.batchHistory.length > 0) {
-                    return batchTotal;
-                }
-                return Math.max(rawMay, batchTotal);
-            }
-
-            function isBatchCompleted(batch) {
-                const target = toNonNegativeInt(batch?.target);
-                const counted = toNonNegativeInt(batch?.counted);
-                return target > 0 && counted >= target;
-            }
-
-            // Trắng khi chưa đủ (bg-white text-pink-950 border-pink-200), Đỏ khi đã đủ (bg-red-600 text-white border-red-700)
-            function getBatchStatusBadgeClasses(batch, isSelected) {
-                const done = isBatchCompleted(batch);
-                if (done) {
-                    return isSelected
-                        ? 'bg-red-700 text-white border-red-900 ring-2 ring-red-300'
-                        : 'bg-red-600 text-white border-red-700';
-                }
-                return isSelected
-                    ? 'bg-white text-pink-950 border-pink-600 ring-2 ring-pink-300'
-                    : 'bg-white text-pink-950 border-pink-200 hover:bg-pink-50';
-            }
-
-            function syncRowWithBatches(row, nextBatches, nextHistory, nowTime) {
-                const normalized = nextBatches.map((b) => ({
-                    tag: normalizeBatchTag(b.tag) || '#1',
-                    target: toNonNegativeInt(b.target),
-                    counted: toNonNegativeInt(b.counted)
-                }));
-                const totalMay = normalized.reduce((acc, b) => acc + toNonNegativeInt(b.counted), 0);
-                return Object.assign({}, row, {
-                    batches: normalized,
-                    batchHistory: Array.isArray(nextHistory) ? nextHistory : (Array.isArray(row.batchHistory) ? row.batchHistory : []),
-                    slMay: totalMay,
-                    soLuongMay: totalMay,
-                    updatedAt: nowTime || new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-                });
+                return hist;
             }
 
             function addQtyToRowBatch(source, rowId, batchTag, addQty) {
@@ -1386,153 +1431,287 @@
                 const { pool, idx, row } = getRowPoolAndIndex(source, rowId);
                 if (idx === -1 || !row) return false;
 
-                const tag = normalizeBatchTag(batchTag) || getNextBatchTagForRow(row);
+                const struct = ensureRowBatchStructure(row);
+                const tag = normalizeBatchTag(batchTag) || struct.orderedTags[0] || '#1';
                 const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-                const batches = buildNormalizedBatches(row);
-                const bIdx = batches.findIndex((b) => b.tag === tag);
-                if (bIdx === -1) {
-                    batches.push({ tag, target: 0, counted: qty });
-                } else {
-                    batches[bIdx].counted = toNonNegativeInt(batches[bIdx].counted) + qty;
-                }
+                const nextHistory = struct.hist.concat([{ tag, qty, at: nowTime }]);
+                const nextSplits = Object.assign({}, struct.splits);
+                if (typeof nextSplits[tag] !== 'number') nextSplits[tag] = 0;
 
-                const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
-                prevHistory.push({ tag, qty, at: nowTime });
+                const prevMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const nextMay = prevMay + qty;
 
-                pool[idx] = syncRowWithBatches(row, batches, prevHistory, nowTime);
+                pool[idx] = Object.assign({}, row, {
+                    slMay: nextMay,
+                    soLuongMay: nextMay,
+                    batchSplits: nextSplits,
+                    batchHistory: nextHistory,
+                    updatedAt: nowTime
+                });
+
                 persistPoolBySource(source);
                 return true;
             }
 
-            window.openBatchCounter = function (source, rowId, tagOrEmpty, showNewBatchBox) {
+            function createOrUpdateBatchInRow(source, rowId, rawTagInput, rawSplitQty, selectThisTag) {
                 const { pool, idx, row } = getRowPoolAndIndex(source, rowId);
-                if (idx === -1 || !row) return;
+                if (idx === -1 || !row) return null;
+
+                const struct = ensureRowBatchStructure(row);
+                const cleanTag = normalizeBatchTag(rawTagInput) || getNextBatchTagForRow(row);
+                const requestedSplit = evaluateSlDonSum(rawSplitQty);
+                const alloc = allocateSplitForNewOrUpdatedBatch(row, struct.splits, cleanTag, requestedSplit);
+                const nextSplits = alloc.nextSplits;
+                const clampedSplit = alloc.appliedQty;
 
                 const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-                const batches = buildNormalizedBatches(row);
-                const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
-
-                let targetTag = normalizeBatchTag(tagOrEmpty) || batches[batches.length - 1]?.tag || '#1';
-                const hasExisting = batches.some((b) => b.tag === targetTag);
-                if (!hasExisting) {
-                    batches.push({ tag: targetTag, target: 0, counted: 0 });
-                    prevHistory.push({ tag: targetTag, qty: 0, at: nowTime });
+                const nextHistory = struct.hist.slice();
+                const hasAnyEntry = nextHistory.some((b) => normalizeBatchTag(b?.tag) === cleanTag);
+                if (!hasAnyEntry) {
+                    nextHistory.push({ tag: cleanTag, qty: 0, at: nowTime });
                 }
 
-                pool[idx] = syncRowWithBatches(row, batches, prevHistory, nowTime);
+                pool[idx] = Object.assign({}, row, {
+                    batchSplits: nextSplits,
+                    batchHistory: nextHistory,
+                    updatedAt: nowTime
+                });
+
+                if (selectThisTag) {
+                    state.counterActiveTag = cleanTag;
+                }
+
                 persistPoolBySource(source);
+                return { tag: cleanTag, splitQty: clampedSplit, requestedQty: requestedSplit };
+            }
+
+            window.toggleCreateBatchPanel = function (openFlag, focusNameInput) {
+                const shouldOpen = typeof openFlag === 'boolean' ? openFlag : !state.createBatchPanelOpen;
+                state.createBatchPanelOpen = shouldOpen;
+                const panel = document.getElementById('create-batch-panel');
+                if (!panel) return;
+                if (shouldOpen) {
+                    panel.classList.remove('hidden');
+                    const { row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
+                    const nameEl = document.getElementById('new-batch-name-input');
+                    const splitEl = document.getElementById('new-batch-split-input');
+                    if (nameEl && row) {
+                        nameEl.value = getNextBatchTagForRow(row);
+                    }
+                    if (splitEl) {
+                        const rem = row ? getRemainingSplitForRow(row, '') : 0;
+                        splitEl.value = rem > 0 ? String(rem) : '';
+                    }
+                    if (focusNameInput !== false) {
+                        setTimeout(() => focusElementSafely(nameEl), 30);
+                    }
+                } else {
+                    panel.classList.add('hidden');
+                }
+            };
+
+            function getRemainingSplitForRow(row, excludeTag) {
+                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
+                if (slDon <= 0) return 0;
+                const struct = ensureRowBatchStructure(row);
+                const allocated = getTotalAllocatedSplit(struct.splits, excludeTag);
+                return Math.max(0, slDon - allocated);
+            }
+
+            window.confirmCreateNewBatch = function () {
+                return runDebounced('create-new-batch', 120, () => {
+                    const nameEl = document.getElementById('new-batch-name-input');
+                    const splitEl = document.getElementById('new-batch-split-input');
+                    const rawTag = nameEl?.value || '';
+                    const rawSplit = splitEl?.value || '';
+
+                    const res = createOrUpdateBatchInRow(
+                        state.counterSource,
+                        state.counterRowId,
+                        rawTag,
+                        rawSplit,
+                        true
+                    );
+                    if (!res) return;
+
+                    state.createBatchPanelOpen = false;
+                    document.getElementById('create-batch-panel')?.classList.add('hidden');
+                    renderBatchCounterModal();
+                    showToast(
+                        'Đã tạo ' +
+                            res.tag +
+                            (res.splitQty > 0 ? ' (SL chia: ' + res.splitQty + ')' : '')
+                    );
+                    setTimeout(() => focusElementSafely(document.getElementById('counter-manual-input')), 35);
+                });
+            };
+
+            window.handleNewBatchNameKeydown = function (event) {
+                if (!isNewlineOrDownEvent(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                runDebounced('new-batch-name-enter', 100, () => {
+                    const nameEl = document.getElementById('new-batch-name-input');
+                    const splitEl = document.getElementById('new-batch-split-input');
+                    const { row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
+                    const chosenTag = normalizeBatchTag(nameEl?.value) || (row ? getNextBatchTagForRow(row) : '#1');
+                    if (nameEl) nameEl.value = chosenTag;
+                    if (row) {
+                        createOrUpdateBatchInRow(
+                            state.counterSource,
+                            state.counterRowId,
+                            chosenTag,
+                            splitEl?.value || '0',
+                            true
+                        );
+                        renderBatchCounterModal();
+                    }
+                    focusElementSafely(splitEl);
+                });
+            };
+
+            window.handleNewBatchNameBeforeInput = function (event) {
+                const t = event?.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    window.handleNewBatchNameKeydown({
+                        key: 'Enter',
+                        code: 'Enter',
+                        preventDefault: () => {},
+                        stopPropagation: () => {}
+                    });
+                }
+            };
+
+            window.handleNewBatchNameInput = function (event) {
+                const el = event?.target;
+                if (el && typeof el.value === 'string' && /[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    window.handleNewBatchNameKeydown({
+                        key: 'Enter',
+                        code: 'Enter',
+                        preventDefault: () => {},
+                        stopPropagation: () => {}
+                    });
+                }
+            };
+
+            window.handleNewBatchSplitKeydown = function (event) {
+                if (!isNewlineOrDownEvent(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                window.confirmCreateNewBatch();
+            };
+
+            window.handleNewBatchSplitBeforeInput = function (event) {
+                const t = event?.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    window.confirmCreateNewBatch();
+                }
+            };
+
+            window.handleNewBatchSplitInput = function (event) {
+                const el = event?.target;
+                if (el && typeof el.value === 'string' && /[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    window.confirmCreateNewBatch();
+                }
+            };
+
+            window.saveCurrentBatchSplitTarget = function (focusManualAfter) {
+                return runDebounced('save-batch-split', 120, () => {
+                    const splitInput = document.getElementById('batch-split-target-input');
+                    const rawVal = splitInput?.value ?? '';
+                    const requestedQty = evaluateSlDonSum(rawVal);
+
+                    const res = createOrUpdateBatchInRow(
+                        state.counterSource,
+                        state.counterRowId,
+                        state.counterActiveTag,
+                        requestedQty,
+                        true
+                    );
+                    if (!res) return;
+
+                    renderBatchCounterModal();
+                    if (res.requestedQty > res.splitQty) {
+                        showToast('Đã điều chỉnh SL chia ' + res.tag + ' thành ' + res.splitQty + ' theo SL đơn');
+                    } else {
+                        showToast('Đã lưu SL chia ' + res.tag + ': ' + res.splitQty);
+                    }
+
+                    if (focusManualAfter) {
+                        setTimeout(() => focusElementSafely(document.getElementById('counter-manual-input')), 35);
+                    }
+                });
+            };
+
+            window.handleBatchSplitKeydown = function (event) {
+                if (!isNewlineOrDownEvent(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                window.saveCurrentBatchSplitTarget(true);
+            };
+
+            window.handleBatchSplitBeforeInput = function (event) {
+                const t = event?.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    window.saveCurrentBatchSplitTarget(true);
+                }
+            };
+
+            window.handleBatchSplitInput = function (event) {
+                const el = event?.target;
+                if (el && typeof el.value === 'string' && /[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    window.saveCurrentBatchSplitTarget(true);
+                }
+            };
+
+            window.openBatchCounter = function (source, rowId, tagOrEmpty, createNewTag) {
+                const { row } = getRowPoolAndIndex(source, rowId);
+                if (!row) return;
+
+                const struct = ensureRowBatchStructure(row);
+                let targetTag = normalizeBatchTag(tagOrEmpty);
+                if (!targetTag) {
+                    targetTag = struct.orderedTags[struct.orderedTags.length - 1] || '#1';
+                }
 
                 state.counterSource = source;
                 state.counterRowId = rowId;
                 state.counterActiveTag = targetTag;
+                state.createBatchPanelOpen = Boolean(createNewTag);
 
                 renderBatchCounterModal();
                 document.getElementById('batch-counter-modal')?.classList.remove('hidden');
 
-                const newBox = document.getElementById('new-batch-target-box');
-                if (showNewBatchBox) {
-                    prepareNewBatchTargetBox(pool[idx]);
+                if (createNewTag) {
+                    window.toggleCreateBatchPanel(true, true);
                 } else {
-                    newBox?.classList.add('hidden');
-                    setTimeout(() => document.getElementById('counter-manual-input')?.focus(), 50);
+                    document.getElementById('create-batch-panel')?.classList.add('hidden');
+                    setTimeout(() => focusElementSafely(document.getElementById('counter-manual-input')), 50);
                 }
             };
-
-            function prepareNewBatchTargetBox(row) {
-                const slDon = toNonNegativeInt(row?.slDon ?? row?.slGhi);
-                const batches = buildNormalizedBatches(row);
-                const allocated = batches.reduce((acc, b) => acc + toNonNegativeInt(b.target), 0);
-                const remaining = Math.max(0, slDon - allocated);
-                const nextTag = getNextBatchTagForRow(row);
-
-                const box = document.getElementById('new-batch-target-box');
-                const lbl = document.getElementById('new-batch-target-label');
-                const hint = document.getElementById('new-batch-remaining-hint');
-                const input = document.getElementById('new-batch-target-input');
-
-                if (lbl) lbl.textContent = 'Chia số lượng cho ' + nextTag;
-                if (hint) hint.textContent = 'Tổng đơn: ' + slDon + ' • Đã chia: ' + allocated + ' • Còn lại: ' + remaining;
-                if (input) {
-                    input.value = remaining > 0 ? String(remaining) : '';
-                }
-                box?.classList.remove('hidden');
-                setTimeout(() => input?.focus(), 40);
-            }
 
             window.addNewBatchAndOpenCounter = function (source, rowId) {
-                const { row } = getRowPoolAndIndex(source, rowId);
-                if (!row) return;
-                const nextTag = getNextBatchTagForRow(row);
-                state.counterSource = source;
-                state.counterRowId = rowId;
-                state.counterActiveTag = nextTag;
-
-                renderBatchCounterModal();
-                document.getElementById('batch-counter-modal')?.classList.remove('hidden');
-                prepareNewBatchTargetBox(row);
-            };
-
-            window.cancelCreateNewBatch = function () {
-                document.getElementById('new-batch-target-box')?.classList.add('hidden');
-                renderBatchCounterModal();
-            };
-
-            window.confirmCreateNewBatchWithTarget = function () {
-                const { pool, idx, row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
-                if (idx === -1 || !row) return;
-
-                const input = document.getElementById('new-batch-target-input');
-                const targetQty = toNonNegativeInt(input?.value);
-                const batches = buildNormalizedBatches(row);
-                const nextTag = getNextBatchTagForRow(row);
-                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-
-                batches.push({
-                    tag: nextTag,
-                    target: targetQty,
-                    counted: 0
-                });
-
-                const prevHistory = Array.isArray(row.batchHistory) ? row.batchHistory.slice() : [];
-                prevHistory.push({ tag: nextTag, qty: 0, at: nowTime });
-
-                pool[idx] = syncRowWithBatches(row, batches, prevHistory, nowTime);
-                persistPoolBySource(state.counterSource);
-
-                state.counterActiveTag = nextTag;
-                document.getElementById('new-batch-target-box')?.classList.add('hidden');
-                renderBatchCounterModal();
-                setTimeout(() => document.getElementById('counter-manual-input')?.focus(), 40);
-                showToast('Đã thêm ' + nextTag + ' (chia ' + targetQty + ' cái)');
-            };
-
-            window.updateActiveBatchTarget = function () {
-                const { pool, idx, row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
-                if (idx === -1 || !row) return;
-
-                const input = document.getElementById('counter-edit-target-input');
-                const nextTarget = toNonNegativeInt(input?.value);
-                const batches = buildNormalizedBatches(row);
-                const bIdx = batches.findIndex((b) => b.tag === state.counterActiveTag);
-                if (bIdx === -1) return;
-
-                batches[bIdx].target = nextTarget;
-                const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-                pool[idx] = syncRowWithBatches(row, batches, row.batchHistory, nowTime);
-                persistPoolBySource(state.counterSource);
-                renderBatchCounterModal();
-                showToast('Đã cập nhật SL chia của ' + state.counterActiveTag + ': ' + nextTarget);
+                window.openBatchCounter(source, rowId, '', true);
             };
 
             window.selectCounterBatchTab = function (tag) {
                 state.counterActiveTag = normalizeBatchTag(tag) || '#1';
                 renderBatchCounterModal();
+                setTimeout(() => focusElementSafely(document.getElementById('counter-manual-input')), 30);
             };
 
             window.closeBatchCounterModal = function () {
                 stopCounterVoiceInput();
                 state.counterSource = null;
                 state.counterRowId = null;
+                state.createBatchPanelOpen = false;
+                document.getElementById('create-batch-panel')?.classList.add('hidden');
                 document.getElementById('batch-counter-modal')?.classList.add('hidden');
             };
 
@@ -1540,26 +1719,26 @@
                 const { row } = getRowPoolAndIndex(state.counterSource, state.counterRowId);
                 if (!row) return;
 
-                const batches = buildNormalizedBatches(row);
-                if (!batches.some((b) => b.tag === state.counterActiveTag)) {
-                    state.counterActiveTag = batches[batches.length - 1]?.tag || '#1';
+                const struct = ensureRowBatchStructure(row);
+                const uniqueTags = struct.orderedTags;
+                if (!uniqueTags.includes(state.counterActiveTag)) {
+                    state.counterActiveTag = uniqueTags[uniqueTags.length - 1] || '#1';
                 }
-
-                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const allocatedSum = batches.reduce((acc, b) => acc + toNonNegativeInt(b.target), 0);
-                const remainingSum = Math.max(0, slDon - allocatedSum);
 
                 const titleEl = document.getElementById('counter-modal-order-title');
                 const tagBadgeEl = document.getElementById('counter-modal-tag');
                 const subEl = document.getElementById('counter-modal-sub');
-                const allocSummaryEl = document.getElementById('counter-allocation-summary');
                 const tabsEl = document.getElementById('counter-batch-tabs');
+                const splitTagLabelEl = document.getElementById('batch-split-tag-label');
+                const remainingSplitEl = document.getElementById('batch-remaining-to-split');
+                const splitInputEl = document.getElementById('batch-split-target-input');
                 const curTagLabelEl = document.getElementById('counter-current-tag-label');
                 const curBatchQtyEl = document.getElementById('counter-current-batch-qty');
-                const editTargetTagEl = document.getElementById('counter-edit-target-tag');
-                const editTargetInputEl = document.getElementById('counter-edit-target-input');
                 const totalOrderQtyEl = document.getElementById('counter-total-order-qty');
                 const logsEl = document.getElementById('counter-batch-logs');
+                const statusCardEl = document.getElementById('counter-status-card');
+                const statusLabelEl = document.getElementById('counter-status-label');
+                const totalLabelEl = document.getElementById('counter-total-order-label');
 
                 if (titleEl) titleEl.textContent = 'Đơn ' + (row.maDon || '-');
                 if (tagBadgeEl) tagBadgeEl.textContent = state.counterActiveTag;
@@ -1569,59 +1748,96 @@
                         ' • P: ' + (row.p || '-') +
                         (row.maMau ? ' • Màu: ' + row.maMau : '');
                 }
-                if (allocSummaryEl) {
-                    allocSummaryEl.textContent = 'Tổng đơn: ' + slDon + ' | Chia: ' + allocatedSum + ' | Còn: ' + remainingSum;
-                }
 
                 if (tabsEl) {
-                    const tabHtml = batches
-                        .map((b) => {
-                            const active = b.tag === state.counterActiveTag;
-                            const badgeCls = getBatchStatusBadgeClasses(b, active);
+                    const tabHtml = uniqueTags
+                        .map((t) => {
+                            const active = t === state.counterActiveTag;
+                            const counted = getBatchCountedQty(struct.hist, t);
+                            const splitTarget = toNonNegativeInt(struct.splits[t]);
+                            const isBatchDone = splitTarget > 0 && counted >= splitTarget;
+                            const badgeText = splitTarget > 0 ? t + ' (' + counted + '/' + splitTarget + ')' : t + ' (' + counted + ')';
+
+                            let btnStyle = active
+                                ? 'bg-pink-600 text-white shadow-xs'
+                                : 'bg-pink-100 text-pink-900 hover:bg-pink-200';
+                            if (isBatchDone && !active) {
+                                btnStyle = 'bg-red-600 text-white hover:bg-red-700';
+                            } else if (isBatchDone && active) {
+                                btnStyle = 'bg-red-700 text-white ring-2 ring-red-300';
+                            }
+
                             return (
                                 '<button type="button" onclick="selectCounterBatchTab(\'' +
-                                escapeHtml(b.tag) +
-                                '\')" class="rounded-xl border px-2.5 py-1 text-xs font-extrabold transition tabular-nums ' +
-                                badgeCls +
+                                escapeHtml(t) +
+                                '\')" class="rounded-xl px-2.5 py-1 text-xs font-extrabold transition tabular-nums ' +
+                                btnStyle +
                                 '">' +
-                                escapeHtml(b.tag) +
-                                ': ' +
-                                toNonNegativeInt(b.counted) +
-                                '/' +
-                                toNonNegativeInt(b.target) +
+                                escapeHtml(badgeText) +
                                 '</button>'
                             );
                         })
                         .join('');
+
                     const newBtnHtml =
-                        '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
-                        escapeHtml(state.counterSource) +
-                        '\', \'' +
-                        escapeHtml(state.counterRowId) +
-                        '\')" class="rounded-xl border border-dashed border-pink-400 bg-white hover:bg-pink-50 text-pink-700 px-2.5 py-1 text-xs font-extrabold">+ Thêm #</button>';
+                        '<button type="button" onclick="toggleCreateBatchPanel(true, true)" class="rounded-xl border border-dashed border-pink-400 bg-white hover:bg-pink-50 text-pink-700 px-2.5 py-1 text-xs font-extrabold">+ Thêm #</button>';
                     tabsEl.innerHTML = tabHtml + newBtnHtml;
                 }
 
-                const activeBatch = batches.find((b) => b.tag === state.counterActiveTag) || {
-                    tag: state.counterActiveTag,
-                    target: 0,
-                    counted: 0
-                };
-                const slMay = getRowTotalSewnCount(row);
+                const activeTag = state.counterActiveTag;
+                const currentSplitTarget = toNonNegativeInt(struct.splits[activeTag]);
+                const matchingLogs = struct.hist.filter((b) => normalizeBatchTag(b?.tag) === activeTag);
+                const currentBatchSum = matchingLogs.reduce((acc, b) => acc + toNonNegativeInt(b?.qty), 0);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
+                const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
+                const remToSplit = getRemainingSplitForRow(row, activeTag);
+                const isCurrentBatchMet = currentSplitTarget > 0 && currentBatchSum >= currentSplitTarget;
 
-                if (curTagLabelEl) curTagLabelEl.textContent = state.counterActiveTag;
-                if (curBatchQtyEl) {
-                    curBatchQtyEl.textContent = toNonNegativeInt(activeBatch.counted) + ' / ' + toNonNegativeInt(activeBatch.target);
+                if (splitTagLabelEl) splitTagLabelEl.textContent = activeTag;
+                if (remainingSplitEl) remainingSplitEl.textContent = String(remToSplit);
+                if (splitInputEl && document.activeElement !== splitInputEl) {
+                    splitInputEl.value = String(currentSplitTarget);
                 }
-                if (editTargetTagEl) editTargetTagEl.textContent = state.counterActiveTag;
-                if (editTargetInputEl) editTargetInputEl.value = String(toNonNegativeInt(activeBatch.target));
+
+                if (curTagLabelEl) curTagLabelEl.textContent = activeTag;
+                if (curBatchQtyEl) {
+                    curBatchQtyEl.textContent =
+                        currentSplitTarget > 0 ? currentBatchSum + ' / ' + currentSplitTarget : String(currentBatchSum);
+                }
                 if (totalOrderQtyEl) totalOrderQtyEl.textContent = slMay + ' / ' + slDon;
 
-                const hist = Array.isArray(row.batchHistory) ? row.batchHistory : [];
-                const matchingLogs = hist.filter((b) => normalizeBatchTag(b.tag) === state.counterActiveTag && toNonNegativeInt(b.qty) > 0);
+                if (statusCardEl) {
+                    if (isCurrentBatchMet) {
+                        statusCardEl.className =
+                            'rounded-2xl bg-red-600 border border-red-700 p-3 flex items-center justify-between gap-2 text-white transition-colors';
+                        statusLabelEl?.classList.remove('text-pink-600');
+                        statusLabelEl?.classList.add('text-red-100');
+                        curBatchQtyEl?.classList.remove('text-pink-950');
+                        curBatchQtyEl?.classList.add('text-white');
+                        totalLabelEl?.classList.remove('text-pink-600');
+                        totalLabelEl?.classList.add('text-red-100');
+                        totalOrderQtyEl?.classList.remove('text-pink-900');
+                        totalOrderQtyEl?.classList.add('text-white');
+                    } else {
+                        statusCardEl.className =
+                            'rounded-2xl bg-pink-50 border border-pink-200 p-3 flex items-center justify-between gap-2 transition-colors';
+                        statusLabelEl?.classList.add('text-pink-600');
+                        statusLabelEl?.classList.remove('text-red-100');
+                        curBatchQtyEl?.classList.add('text-pink-950');
+                        curBatchQtyEl?.classList.remove('text-white');
+                        totalLabelEl?.classList.add('text-pink-600');
+                        totalLabelEl?.classList.remove('text-red-100');
+                        totalOrderQtyEl?.classList.add('text-pink-900');
+                        totalOrderQtyEl?.classList.remove('text-white');
+                    }
+                }
+
                 if (logsEl) {
                     if (!matchingLogs.length) {
-                        logsEl.innerHTML = '<p class="text-pink-500 text-center py-1">Chưa có lần đếm nào cho ' + escapeHtml(state.counterActiveTag) + '</p>';
+                        logsEl.innerHTML =
+                            '<p class="text-pink-500 text-center py-1">Chưa có lần đếm nào cho ' +
+                            escapeHtml(activeTag) +
+                            '</p>';
                     } else {
                         logsEl.innerHTML = matchingLogs
                             .slice()
@@ -1665,23 +1881,49 @@
             }
 
             window.applyCounterManualAdd = function () {
-                const inputEl = document.getElementById('counter-manual-input');
-                const qty = evaluateSlDonSum(inputEl?.value);
-                commitCounterQuantity(qty, 'Đã ghi');
+                return runDebounced('counter-manual-add', 110, () => {
+                    const inputEl = document.getElementById('counter-manual-input');
+                    const qty = evaluateSlDonSum(inputEl?.value);
+                    commitCounterQuantity(qty, 'Đã ghi');
+                });
+            };
+
+            window.handleCounterManualKeydown = function (event) {
+                if (!isNewlineOrDownEvent(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                window.applyCounterManualAdd();
+            };
+
+            window.handleCounterManualBeforeInput = function (event) {
+                const t = event?.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    window.applyCounterManualAdd();
+                }
+            };
+
+            window.handleCounterManualInput = function (event) {
+                const el = event?.target;
+                if (el && typeof el.value === 'string' && /[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    window.applyCounterManualAdd();
+                }
             };
 
             window.quickAddToCounter = function (delta) {
-                commitCounterQuantity(delta, 'Đếm nhanh');
+                runDebounced('counter-quick-' + delta, 90, () => {
+                    commitCounterQuantity(delta, 'Đếm nhanh');
+                });
             };
 
             // =========================================================
-            // CỤM GHI ÂM MỤC # DUY NHẤT (CAPACITOR NATIVE + WEB SPEECH)
+            // GHI ÂM MỤC # (ƯU TIÊN NATIVE CAPACITOR, DỰ PHÒNG WEB)
             // =========================================================
             function extractQtyFromSpokenText(spoken) {
                 const raw = String(spoken ?? '').toLowerCase().trim();
                 if (!raw) return 0;
 
-                // 1. Ưu tiên cụm chữ số (VD: "15", "thêm 25 cái", "100 50")
                 const numMatches = raw.match(/\d[\d.,\s]*/g);
                 if (numMatches && numMatches.length) {
                     const lastChunk = numMatches[numMatches.length - 1];
@@ -1689,18 +1931,6 @@
                     if (qty > 0) return qty;
                 }
 
-                // 2. Phân tích số chữ tiếng Việt (VD: "mười lăm", "hai mươi lăm", "ba mươi", "trăm")
-                const hundredMap = {
-                    'một trăm': 100,
-                    'hai trăm': 200,
-                    'ba trăm': 300,
-                    'bốn trăm': 400,
-                    'năm trăm': 500,
-                    'sáu trăm': 600,
-                    'bảy trăm': 700, 'bẩy trăm': 700,
-                    'tám trăm': 800,
-                    'chín trăm': 900
-                };
                 const tensMap = {
                     'hai mươi': 20, 'hăm mươi': 20,
                     'ba mươi': 30,
@@ -1725,37 +1955,21 @@
                 };
 
                 let total = 0;
-                const hundredKeys = Object.keys(hundredMap).sort((a, b) => b.length - a.length);
-                for (let h = 0; h < hundredKeys.length; h++) {
-                    const hk = hundredKeys[h];
-                    if (new RegExp('(^|\\s)' + hk + '(\\s|$)').test(raw)) {
-                        total += hundredMap[hk];
-                        break;
-                    }
-                }
-                if (total === 0 && new RegExp('(^|\\s)trăm(\\s|$)').test(raw)) {
-                    total += 100;
-                }
-
                 const tensKeys = Object.keys(tensMap).sort((a, b) => b.length - a.length);
                 for (let i = 0; i < tensKeys.length; i++) {
                     const tk = tensKeys[i];
                     if (new RegExp('(^|\\s)' + tk + '(\\s|$)').test(raw)) {
                         total += tensMap[tk];
-                        break;
                     }
                 }
-
                 const unitKeys = Object.keys(unitsMap).sort((a, b) => b.length - a.length);
                 for (let j = 0; j < unitKeys.length; j++) {
                     const uk = unitKeys[j];
-                    if (total > 0 && (uk === 'mười' || uk === 'chục')) continue;
+                    if (total > 0 && uk === 'mười') continue;
                     if (new RegExp('(^|\\s)' + uk + '(\\s|$)').test(raw)) {
                         total += unitsMap[uk];
-                        break;
                     }
                 }
-
                 return total > 0 ? total : 0;
             }
 
@@ -1774,20 +1988,6 @@
             function stopCounterVoiceInput() {
                 try {
                     state.isVoiceListening = false;
-                    if (state.nativePartialListener && typeof state.nativePartialListener.remove === 'function') {
-                        state.nativePartialListener.remove().catch(() => {});
-                    }
-                } catch (_) {}
-                state.nativePartialListener = null;
-
-                try {
-                    const nativeSpeech = window.Capacitor?.Plugins?.SpeechRecognition;
-                    if (nativeSpeech && typeof nativeSpeech.stop === 'function') {
-                        nativeSpeech.stop().catch(() => {});
-                    }
-                } catch (_) {}
-
-                try {
                     if (state.voiceRecognition) {
                         try { state.voiceRecognition.onresult = null; } catch (_) {}
                         try { state.voiceRecognition.onerror = null; } catch (_) {}
@@ -1828,27 +2028,14 @@
                     }
                 }
 
-                if (typeof nativeSpeech.addListener === 'function') {
-                    try {
-                        state.nativePartialListener = await nativeSpeech.addListener('partialResults', function (ev) {
-                            const partialList = Array.isArray(ev?.matches) ? ev.matches : [];
-                            const partialText = partialList.map((m) => String(m ?? '').trim()).find(Boolean) || '';
-                            if (partialText && transcriptEl) {
-                                transcriptEl.textContent = 'Đang nghe: "' + partialText + '"';
-                            }
-                        });
-                    } catch (_) {}
-                }
-
                 setCounterVoiceButtonState(true);
-                if (transcriptEl) transcriptEl.textContent = 'Đang nghe... hãy nói số lượng cần cộng';
+                if (transcriptEl) transcriptEl.textContent = 'Đang mở nhận diện giọng nói... hãy nói số lượng';
 
                 const res = await nativeSpeech.start({
                     language: 'vi-VN',
-                    maxResults: 5,
-                    prompt: 'Nói số lượng cần cộng',
-                    partialResults: true,
-                    popup: false
+                    maxResults: 3,
+                    partialResults: false,
+                    popup: true
                 });
 
                 const matches = Array.isArray(res?.matches) ? res.matches : [];
@@ -1881,7 +2068,6 @@
                     }
                 };
 
-                // 1. Ưu tiên plugin native Capacitor trên bản app Android
                 try {
                     state.isVoiceListening = true;
                     const usedNative = await tryNativeCapacitorVoice(transcriptEl, handleSpoken);
@@ -1895,7 +2081,6 @@
                     return;
                 }
 
-                // 2. Dự phòng Web Speech API khi chạy trên trình duyệt web thường
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!SpeechRecognition) {
                     if (transcriptEl) transcriptEl.textContent = 'Trình duyệt không hỗ trợ nhận diện giọng nói, hãy ghi số trực tiếp vào ô bên dưới.';
@@ -1906,24 +2091,17 @@
                 try {
                     const rec = new SpeechRecognition();
                     rec.lang = 'vi-VN';
-                    rec.interimResults = true;
-                    rec.maxAlternatives = 5;
+                    rec.interimResults = false;
+                    rec.maxAlternatives = 1;
                     state.voiceRecognition = rec;
                     state.isVoiceListening = true;
                     setCounterVoiceButtonState(true);
-                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng cần cộng';
+                    if (transcriptEl) transcriptEl.textContent = 'Đang lắng nghe... hãy nói số lượng';
 
-                    let committed = false;
                     rec.onresult = function (ev) {
-                        if (!ev?.results?.length) return;
-                        const lastRes = ev.results[ev.results.length - 1];
-                        const said = String(lastRes?.[0]?.transcript || '').trim();
-                        if (!said) return;
-                        if (transcriptEl) transcriptEl.textContent = (lastRes.isFinal ? 'Nghe được: "' : 'Đang nghe: "') + said + '"';
-                        if (lastRes.isFinal && !committed) {
-                            committed = true;
-                            handleSpoken(said);
-                        }
+                        const said = ev?.results?.[0]?.[0]?.transcript || '';
+                        if (transcriptEl) transcriptEl.textContent = 'Nghe được: "' + said + '"';
+                        handleSpoken(said);
                     };
                     rec.onerror = function () {
                         if (transcriptEl) transcriptEl.textContent = 'Không nhận được giọng nói, thử lại hoặc nhập số tay.';
@@ -1964,7 +2142,7 @@
                 setVal('field-vong-dau', row.vongDau && row.vongDau !== '-' ? row.vongDau : '');
                 setVal('field-p', row.p && row.p !== '-' ? row.p : '');
                 setVal('field-sl-don', row.slDon ?? row.slGhi ?? '');
-                setVal('field-sl-may', getRowTotalSewnCount(row));
+                setVal('field-sl-may', row.slMay ?? row.soLuongMay ?? '');
                 setVal('field-don-gia', row.donGia ?? 200);
                 setVal('field-ma-mau', row.maMau ?? row.hangBu ?? '');
                 updateSlDonLiveHint(document.getElementById('field-sl-don'), 'sl-don-live-total');
@@ -1992,13 +2170,9 @@
                         at: nowTime
                     });
                 }
-                const initialBatches = [
-                    {
-                        tag: firstTag,
-                        target: toNonNegativeInt(vals.slDon),
-                        counted: toNonNegativeInt(vals.slMay)
-                    }
-                ];
+                const initialSplits = {};
+                initialSplits[firstTag] = toNonNegativeInt(vals.slDon);
+
                 return {
                     id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                     maDon: vals.maDon,
@@ -2010,7 +2184,7 @@
                     soLuongMay: vals.slMay,
                     donGia: vals.donGia,
                     maMau: vals.maMau,
-                    batches: initialBatches,
+                    batchSplits: initialSplits,
                     batchHistory: initialHistory,
                     photoDataUrl: photoDataUrl || '',
                     updatedAt: nowTime
@@ -2051,30 +2225,27 @@
 
                 if (existingIdx !== -1 && (parsedBatch.batchNo || (document.getElementById('field-ma-don')?.value || '').trim() !== '')) {
                     const existing = state.draftRows[existingIdx];
+                    const struct = ensureRowBatchStructure(existing);
+                    const prevMay = toNonNegativeInt(existing.slMay ?? existing.soLuongMay);
+                    const nextMay = prevMay + toNonNegativeInt(vals.slMay);
                     const nextSlDon = vals.slDon > 0 ? vals.slDon : toNonNegativeInt(existing.slDon ?? existing.slGhi);
-                    const prevHistory = Array.isArray(existing.batchHistory) ? existing.batchHistory.slice() : [];
-                    const batches = buildNormalizedBatches(existing);
                     const batchTag = parsedBatch.batchNo || getNextBatchTagForRow(existing);
-                    const bIdx = batches.findIndex((b) => b.tag === batchTag);
-                    if (bIdx === -1) {
-                        const allocated = batches.reduce((acc, b) => acc + toNonNegativeInt(b.target), 0);
-                        const autoTarget = Math.max(0, nextSlDon - allocated);
-                        batches.push({
-                            tag: batchTag,
-                            target: autoTarget,
-                            counted: toNonNegativeInt(vals.slMay)
-                        });
-                    } else {
-                        batches[bIdx].counted = toNonNegativeInt(batches[bIdx].counted) + toNonNegativeInt(vals.slMay);
+                    const nextHistory = appendBatchHistory(struct.hist, batchTag, vals.slMay, nowTime);
+                    const nextSplits = Object.assign({}, struct.splits);
+                    if (typeof nextSplits[batchTag] !== 'number') {
+                        nextSplits[batchTag] = Math.max(0, nextSlDon - getTotalAllocatedSplit(nextSplits, batchTag));
                     }
-                    const nextHistory = appendBatchHistory(prevHistory, batchTag, vals.slMay, nowTime);
-                    const synced = syncRowWithBatches(existing, batches, nextHistory, nowTime);
 
-                    targetRow = Object.assign({}, synced, {
+                    targetRow = Object.assign({}, existing, {
                         slDon: nextSlDon,
                         slGhi: nextSlDon,
+                        slMay: nextMay,
+                        soLuongMay: nextMay,
                         donGia: vals.donGia,
-                        maMau: vals.maMau || existing.maMau
+                        maMau: vals.maMau || existing.maMau,
+                        batchSplits: nextSplits,
+                        batchHistory: nextHistory,
+                        updatedAt: nowTime
                     });
 
                     state.draftRows[existingIdx] = targetRow;
@@ -2144,11 +2315,6 @@
 
                 const vals = readFormValues();
                 const current = state.draftRows[idx];
-                const batches = buildNormalizedBatches(current);
-                if (batches.length === 1) {
-                    batches[0].target = vals.slDon;
-                    batches[0].counted = vals.slMay;
-                }
                 const updatedRow = Object.assign({}, current, {
                     maDon: vals.maDon,
                     vongDau: vals.vongDau,
@@ -2159,7 +2325,6 @@
                     soLuongMay: vals.slMay,
                     donGia: vals.donGia,
                     maMau: vals.maMau,
-                    batches: batches,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
 
@@ -2188,9 +2353,6 @@
                 }
             };
 
-            // =========================================================
-            // POPUP XÁC NHẬN XÓA (DÙNG CHUNG CHO TẤT CẢ THAO TÁC XÓA)
-            // =========================================================
             function openConfirmDeleteModal(title, message, onConfirm) {
                 hideActiveKeyboard();
                 state.pendingDeleteAction = typeof onConfirm === 'function' ? onConfirm : null;
@@ -2285,9 +2447,6 @@
                 );
             };
 
-            // =========================================================
-            // MODAL SỬA ĐƠN Ở TRANG 2
-            // =========================================================
             window.openEditSavedModal = function (rowId) {
                 const target = state.savedRows.find((r) => r.id === rowId);
                 if (!target) return;
@@ -2302,7 +2461,7 @@
                 setVal('edit-saved-vong-dau', target.vongDau && target.vongDau !== '-' ? target.vongDau : '');
                 setVal('edit-saved-p', target.p && target.p !== '-' ? target.p : '');
                 setVal('edit-saved-sl-don', target.slDon ?? target.slGhi ?? 0);
-                setVal('edit-saved-sl-may', getRowTotalSewnCount(target));
+                setVal('edit-saved-sl-may', target.slMay ?? target.soLuongMay ?? 0);
                 setVal('edit-saved-don-gia', target.donGia ?? 200);
                 setVal('edit-saved-ma-mau', target.maMau ?? target.hangBu ?? '');
                 updateSlDonLiveHint(document.getElementById('edit-saved-sl-don'), 'edit-sl-don-live-total');
@@ -2336,16 +2495,11 @@
                 const rawDg = (document.getElementById('edit-saved-don-gia')?.value ?? '').trim();
                 const donGia = rawDg === '' ? 200 : toNonNegativeInt(rawDg);
                 const maMau = (document.getElementById('edit-saved-ma-mau')?.value || '').trim();
-                const prevMay = getRowTotalSewnCount(state.savedRows[idx]);
+                const prevMay = toNonNegativeInt(state.savedRows[idx].slMay ?? state.savedRows[idx].soLuongMay);
                 const parsedBatch = parseBatchAndColor(maMau);
                 const prevHistory = Array.isArray(state.savedRows[idx].batchHistory)
                     ? state.savedRows[idx].batchHistory.slice()
                     : [];
-                const batches = buildNormalizedBatches(state.savedRows[idx]);
-                if (batches.length === 1) {
-                    batches[0].target = slDon;
-                    batches[0].counted = slMay;
-                }
                 const nextHistory =
                     slMay !== prevMay || parsedBatch.batchNo
                         ? appendBatchHistory(
@@ -2366,7 +2520,6 @@
                     soLuongMay: slMay,
                     donGia: donGia,
                     maMau: maMau,
-                    batches: batches,
                     batchHistory: nextHistory,
                     updatedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
                 });
@@ -2378,15 +2531,12 @@
                 showToast('Đã cập nhật đơn đã lưu');
             };
 
-            // =========================================================
-            // MODAL NHẬP THÊM SỐ LƯỢNG ĐÃ MAY
-            // =========================================================
             function buildOrderOptionLabel(row) {
                 const maDon = row.maDon || '-';
                 const vongDau = row.vongDau || '-';
                 const p = row.p || '-';
                 const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const slMay = getRowTotalSewnCount(row);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
                 const maMau = row.maMau ?? row.hangBu ?? '';
                 return (
                     'Mã: ' + maDon +
@@ -2428,7 +2578,7 @@
                 if (qtyEl) qtyEl.value = '';
                 window.handleAddSewnSelectChange();
                 document.getElementById('add-sewn-modal')?.classList.remove('hidden');
-                setTimeout(() => qtyEl?.focus(), 40);
+                setTimeout(() => focusElementSafely(qtyEl), 40);
             };
 
             window.closeAddSewnModal = function () {
@@ -2448,7 +2598,7 @@
                 if (!row) return;
 
                 const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const slMay = getRowTotalSewnCount(row);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
                 const maMau = row.maMau ?? row.hangBu ?? '-';
                 titleEl.textContent =
                     'Mã: ' + (row.maDon || '-') +
@@ -2459,35 +2609,69 @@
             };
 
             window.submitAddSewnQty = function () {
-                const selectEl = document.getElementById('add-sewn-select');
-                const qtyEl = document.getElementById('add-sewn-qty');
-                const addQty = evaluateSlDonSum(qtyEl?.value);
+                return runDebounced('submit-add-sewn', 110, () => {
+                    const selectEl = document.getElementById('add-sewn-select');
+                    const qtyEl = document.getElementById('add-sewn-qty');
+                    const addQty = evaluateSlDonSum(qtyEl?.value);
 
-                if (addQty <= 0) {
-                    showToast('Vui lòng nhập số lượng may thêm lớn hơn 0');
-                    qtyEl?.focus();
-                    return;
+                    if (addQty <= 0) {
+                        showToast('Vui lòng nhập số lượng may thêm lớn hơn 0');
+                        focusElementSafely(qtyEl);
+                        return;
+                    }
+
+                    const val = selectEl?.value || '';
+                    const [source, id] = val.split(':');
+                    const pool = source === 'saved' ? state.savedRows : state.draftRows;
+                    const idx = pool.findIndex((r) => r.id === id);
+
+                    if (idx === -1) {
+                        showToast('Không tìm thấy đơn được chọn');
+                        return;
+                    }
+
+                    const current = pool[idx];
+                    const struct = ensureRowBatchStructure(current);
+                    const oldMay = toNonNegativeInt(current.slMay ?? current.soLuongMay);
+                    const newMay = oldMay + addQty;
+                    const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                    const targetTag = struct.orderedTags[struct.orderedTags.length - 1] || '#1';
+
+                    pool[idx] = Object.assign({}, current, {
+                        slMay: newMay,
+                        soLuongMay: newMay,
+                        batchSplits: struct.splits,
+                        batchHistory: appendBatchHistory(struct.hist, targetTag, addQty, nowTime),
+                        updatedAt: nowTime
+                    });
+
+                    persistPoolBySource(source);
+                    window.closeAddSewnModal();
+                    showToast('Đã cộng thêm +' + addQty + ' (Tổng SL may: ' + newMay + ')');
+                });
+            };
+
+            window.handleAddSewnQtyKeydown = function (event) {
+                if (!isNewlineOrDownEvent(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                window.submitAddSewnQty();
+            };
+
+            window.handleAddSewnQtyBeforeInput = function (event) {
+                const t = event?.inputType || '';
+                if (t === 'insertParagraph' || t === 'insertLineBreak') {
+                    event.preventDefault();
+                    window.submitAddSewnQty();
                 }
+            };
 
-                const val = selectEl?.value || '';
-                const [source, id] = val.split(':');
-                const pool = source === 'saved' ? state.savedRows : state.draftRows;
-                const idx = pool.findIndex((r) => r.id === id);
-
-                if (idx === -1) {
-                    showToast('Không tìm thấy đơn được chọn');
-                    return;
+            window.handleAddSewnQtyInput = function (event) {
+                const el = event?.target;
+                if (el && typeof el.value === 'string' && /[\r\n]/.test(el.value)) {
+                    el.value = el.value.replace(/[\r\n]+/g, '');
+                    window.submitAddSewnQty();
                 }
-
-                const current = pool[idx];
-                const batches = buildNormalizedBatches(current);
-                const targetBatch = batches[batches.length - 1] || { tag: '#1', target: 0, counted: 0 };
-                const ok = addQtyToRowBatch(source, id, targetBatch.tag, addQty);
-                if (!ok) return;
-
-                const newMay = getRowTotalSewnCount(pool[idx]);
-                window.closeAddSewnModal();
-                showToast('Đã cộng thêm +' + addQty + ' (Tổng SL may: ' + newMay + ')');
             };
 
             window.moveAllDraftsToSaved = function () {
@@ -2521,7 +2705,7 @@
                 const headers = ['STT', 'Mã đơn', 'Vòng đầu', 'P', 'SL đơn', 'SL may', 'Đơn giá', 'Mã màu', 'Thành tiền'];
                 const rows = state.savedRows.map((r, i) => {
                     const slDon = toNonNegativeInt(r.slDon ?? r.slGhi);
-                    const slMay = getRowTotalSewnCount(r);
+                    const slMay = toNonNegativeInt(r.slMay ?? r.soLuongMay);
                     const dg = toNonNegativeInt(r.donGia || 200);
                     const amount = slMay * dg;
                     return [
@@ -2558,15 +2742,19 @@
                 const p = row.p || '-';
                 const maMau = row.maMau ?? row.hangBu ?? '';
                 const slDon = toNonNegativeInt(row.slDon ?? row.slGhi);
-                const slMay = getRowTotalSewnCount(row);
+                const slMay = toNonNegativeInt(row.slMay ?? row.soLuongMay);
                 const dg = toNonNegativeInt(row.donGia || 200);
                 const amount = slMay * dg;
                 const isCompleted = slDon > 0 && slMay >= slDon;
-                const batches = buildNormalizedBatches(row);
                 const camLabel = row.photoDataUrl ? 'Chụp lại' : 'Chụp ảnh';
                 const imgSrc =
                     row.photoDataUrl ||
                     buildCardThumbnailDataUrl(maDon, vongDau, p, slMay, maMau);
+
+                const struct = ensureRowBatchStructure(row);
+                const hasBatchBadges =
+                    struct.hist.length > 0 ||
+                    Object.values(struct.splits).some((v) => toNonNegativeInt(v) > 0);
 
                 const cardClass = isCompleted
                     ? 'rounded-2xl bg-red-600 border-2 border-red-700 p-3 shadow-sm text-white space-y-2.5'
@@ -2574,7 +2762,7 @@
 
                 const subBoxClass = isCompleted
                     ? 'rounded-xl bg-red-700/80 border border-red-400/60 p-2'
-                    : 'rounded-xl bg-pink-5 border border-pink-100 p-2';
+                    : 'rounded-xl bg-pink-50 border border-pink-100 p-2';
 
                 const cellClass = isCompleted
                     ? 'rounded-lg bg-red-800/80 py-1.5 px-1 border border-red-400/50 flex flex-col justify-between text-center'
@@ -2617,6 +2805,46 @@
                       '</div>'
                     : '';
 
+                const batchBadgesHtml = struct.orderedTags
+                    .map((tag) => {
+                        const counted = getBatchCountedQty(struct.hist, tag);
+                        const splitTarget = toNonNegativeInt(struct.splits[tag]);
+                        const isBatchDone = splitTarget > 0 && counted >= splitTarget;
+                        const labelText =
+                            splitTarget > 0
+                                ? tag + ': ' + counted + '/' + splitTarget + ' cái'
+                                : tag + ': ' + counted + ' cái';
+
+                        let badgeCls =
+                            'bg-white hover:bg-pink-100 text-pink-900 border border-pink-200';
+                        if (isBatchDone) {
+                            badgeCls =
+                                'bg-red-600 hover:bg-red-700 text-white border border-red-700';
+                        } else if (isCompleted) {
+                            badgeCls =
+                                'bg-red-900/90 hover:bg-red-950 text-red-100 border border-red-300/40';
+                        }
+
+                        return (
+                            '<button type="button" onclick="openBatchCounter(\'' +
+                            mode +
+                            '\', \'' +
+                            safeId +
+                            '\', \'' +
+                            escapeHtml(tag) +
+                            '\', false)" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold transition active:scale-95 tabular-nums ' +
+                            badgeCls +
+                            '">' +
+                            escapeHtml(labelText) +
+                            '</button>'
+                        );
+                    })
+                    .join('');
+
+                const addBatchBtnCls = isCompleted
+                    ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
+                    : 'bg-pink-600 hover:bg-pink-700 text-white';
+
                 return (
                     '<article class="' + cardClass + '">' +
                     '<div class="flex items-start justify-between gap-2">' +
@@ -2628,7 +2856,6 @@
                     '<img src="' + escapeHtml(imgSrc) + '" alt="Ảnh đơn ' + escapeHtml(maDon) + '" class="w-full h-full object-cover" />' +
                     '</button>' +
                     '<div class="min-w-0">' +
-                    '<!-- Thứ tự: 2. Mã đơn -> 3. Vòng đầu -> 4. P -> Mã màu -->' +
                     '<div class="flex items-center gap-1 flex-wrap">' +
                     '<span class="text-[11px] font-extrabold ' + (isCompleted ? 'text-red-100' : 'text-pink-500') + '">#' + rowNo + '</span>' +
                     '<span class="h-6 inline-flex items-center rounded-lg ' +
@@ -2651,7 +2878,6 @@
                     '</div>' +
                     savedTopActionsHtml +
                     '</div>' +
-                    '<!-- Thứ tự chỉ số: 5. SL đơn -> 6. SL may -> 7. Đơn giá -> 8. Thành tiền -->' +
                     '<div class="' + subBoxClass + '">' +
                     '<div class="grid grid-cols-4 gap-1.5 items-stretch">' +
                     '<div class="' + cellClass + '"><span class="' + labelClass + '">SL Đơn</span><strong class="' + valClass + '">' + slDon + '</strong></div>' +
@@ -2660,36 +2886,13 @@
                     '<div class="' + cellClass + '"><span class="' + labelClass + '">Thành tiền</span><strong class="' + valClass + '">' + formatMoney(amount) + '</strong></div>' +
                     '</div>' +
                     '<div class="mt-1.5 flex items-center gap-1 flex-wrap">' +
-                    batches
-                        .map((b) => {
-                            const badgeCls = getBatchStatusBadgeClasses(b, false);
-                            return (
-                                '<button type="button" onclick="openBatchCounter(\'' +
-                                mode +
-                                '\', \'' +
-                                safeId +
-                                '\', \'' +
-                                escapeHtml(b.tag) +
-                                '\', false)" class="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums transition active:scale-95 ' +
-                                badgeCls +
-                                '">' +
-                                escapeHtml(b.tag) +
-                                ': ' +
-                                toNonNegativeInt(b.counted) +
-                                '/' +
-                                toNonNegativeInt(b.target) +
-                                '</button>'
-                            );
-                        })
-                        .join('') +
+                    (hasBatchBadges ? batchBadgesHtml : '') +
                     '<button type="button" onclick="addNewBatchAndOpenCounter(\'' +
                     mode +
                     '\', \'' +
                     safeId +
-                    '\')" class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
-                    (isCompleted
-                        ? 'bg-amber-400 hover:bg-amber-300 text-amber-950'
-                        : 'bg-pink-600 hover:bg-pink-700 text-white') +
+                    '\')" class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold transition active:scale-95 ' +
+                    addBatchBtnCls +
                     '">+ Thêm #</button>' +
                     '</div>' +
                     '</div>' +
@@ -2708,7 +2911,7 @@
                 let totalMaMau = 0;
 
                 state.draftRows.forEach((r) => {
-                    totalMay += getRowTotalSewnCount(r);
+                    totalMay += toNonNegativeInt(r.slMay ?? r.soLuongMay);
                     if (String(r.maMau ?? r.hangBu ?? '').trim() !== '') {
                         totalMaMau += 1;
                     }
@@ -2745,7 +2948,7 @@
                 let totalAmount = 0;
 
                 state.savedRows.forEach((r) => {
-                    const sl = getRowTotalSewnCount(r);
+                    const sl = toNonNegativeInt(r.slMay ?? r.soLuongMay);
                     const dg = toNonNegativeInt(r.donGia || 200);
                     totalMay += sl;
                     totalAmount += sl * dg;
@@ -2867,38 +3070,14 @@
                 return Boolean(modal && !modal.classList.contains('hidden'));
             }
 
-            let lastCameraCaptureAt = 0;
-            function triggerCameraCaptureByKey() {
-                if (!isCameraModalOpen()) return false;
-                const now = Date.now();
-                if (now - lastCameraCaptureAt < 180) return true;
-                lastCameraCaptureAt = now;
-                window.capturePhotoFromVideo();
-                return true;
-            }
-
             document.addEventListener('keydown', function (event) {
                 if (!isCameraModalOpen()) return;
-                const key = event.key || '';
-                const code = event.code || '';
-                const keyCode = event.keyCode || event.which || 0;
-
-                const isDownOrEnter =
-                    key === 'Enter' ||
-                    code === 'Enter' ||
-                    code === 'NumpadEnter' ||
-                    key === 'ArrowDown' ||
-                    code === 'ArrowDown' ||
-                    key === 'Go' ||
-                    key === 'Next' ||
-                    key === 'Done' ||
-                    keyCode === 13 ||
-                    keyCode === 40;
-
-                if (isDownOrEnter) {
+                if (isNewlineOrDownEvent(event)) {
                     event.preventDefault();
                     event.stopPropagation();
-                    triggerCameraCaptureByKey();
+                    runDebounced('camera-enter-capture', 180, () => {
+                        window.capturePhotoFromVideo();
+                    });
                 }
             }, true);
 
@@ -2916,7 +3095,7 @@
                         row.maDon,
                         row.vongDau,
                         row.p,
-                        getRowTotalSewnCount(row),
+                        row.slMay ?? row.soLuongMay,
                         row.maMau ?? row.hangBu
                     );
                 if (img) img.src = src;
